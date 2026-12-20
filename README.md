@@ -7,7 +7,7 @@ Real-time monitoring dashboard for the Sector Rotation Trading Bot. Displays liv
 ## ⭐ Highlights
 
 - Built and self-host the full pipeline: a Python sector rotation trading bot (Alpaca API) that produces the data, and this dashboard that visualizes it
-- Set up a self-hosted GitHub Actions runner (Raspberry Pi) with a full CI/CD pipeline: type checking, linting, security audits, automated releases, and health-check-based rollback on deploy failure
+- Set up a CI/CD pipeline with type checking, linting, security audits, automated releases, and a Pi deploy that rolls back when the health check fails
 - Wrote component, hook, and utility tests with Vitest and React Testing Library
 
 ---
@@ -104,7 +104,7 @@ npm run lint
 
 ## ⚙️ CI/CD
 
-This project uses GitHub Actions with a self-hosted runner on a Raspberry Pi (Luna).
+This project uses GitHub Actions. Builds run on GitHub-hosted runners. A version tag publishes `dist.tar.gz` and dispatches the deploy to the private Pi repo. The self-hosted runner lives only there.
 
 **On every push and pull request to main/develop:**
 
@@ -115,9 +115,9 @@ This project uses GitHub Actions with a self-hosted runner on a Raspberry Pi (Lu
 **On release tag (`v*`):**
 
 - Builds the project
-- Deploys the `dist` folder to Luna (preserving the `data` directory)
-- Runs a health check
-- Automatically rolls back on failure
+- Publishes `dist.tar.gz` on the GitHub release
+- Dispatches the Luna deploy, which keeps the `data` directory
+- The Pi deploy runs a health check and rolls back on failure
 
 Releases are managed via [release-please](https://github.com/googleapis/release-please-action) and main is automatically synced to develop after every merge.
 
