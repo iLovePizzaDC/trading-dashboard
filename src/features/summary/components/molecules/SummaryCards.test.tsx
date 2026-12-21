@@ -53,17 +53,23 @@ class MockResizeObserver {
 
 function buildSummary(overrides: Partial<Summary> = {}): Summary {
 	return {
-		total_return: 25.5,
-		cagr: 12.3,
-		max_dd: -8.2,
-		sharpe: 1.45,
-		rolling_4w: 3.2,
-		spy_4w: 1.8,
-		total_invested: 10000,
-		portfolio_value: 12500,
-		profit: 2500,
+		last_run: '2026-09-09',
+		portfolio_value: 11302.63,
+		total_return: 4.73,
+		cagr: 15.94,
+		max_dd: 0.0,
+		sharpe: 0.0,
+		total_invested: 10782.86,
+		profit: 509.58,
+		rolling_4w: null,
+		spy_4w: -1.26,
+		regime: 'bullish',
+		total_trades: 1,
+		winrate: 0.0,
+		avg_win: 0.0,
+		avg_loss: -0.06,
 		...overrides,
-	} as Summary;
+	};
 }
 
 function mockLocalStorage(activeTab = 'overview') {

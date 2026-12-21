@@ -172,6 +172,15 @@ describe('<EquityCurve />', () => {
 		expect(useEquityChartData).toHaveBeenCalledWith(data, decisions, false, 'period', '3M');
 	});
 
+	it('shows n/a on the badge when the selected range has no points', () => {
+		mockSettings({ relative: true, hoveredValue: null });
+		mockChartData([]);
+
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+
+		expect(screen.getByTestId('card-badge')).toHaveTextContent('n/a');
+	});
+
 	it('shows the badge as a relative percentage when relative is true', () => {
 		mockSettings({ relative: true, hoveredValue: null });
 		mockChartData([
@@ -326,7 +335,7 @@ describe('<EquityCurve />', () => {
 		expect(screen.queryByTestId('line')).not.toBeInTheDocument();
 	});
 
-	it('toggles curveMode between zoom and period when the mode button is clicked', async () => {
+	it('sets curveMode to period when the period button is clicked', async () => {
 		const user = userEvent.setup();
 		const setCurveMode = vi.fn();
 		mockSettings({ curveMode: 'zoom', setCurveMode });
@@ -334,21 +343,29 @@ describe('<EquityCurve />', () => {
 
 		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
 
-		await user.click(screen.getByTitle('Zoom Mode: Filter by date range'));
+		await user.click(screen.getByRole('button', { name: 'period' }));
 
-		expect(setCurveMode).toHaveBeenCalledWith(expect.any(Function));
-		const updater = vi.mocked(setCurveMode).mock.calls[0][0] as (prev: string) => string;
-		expect(updater('zoom')).toBe('period');
-		expect(updater('period')).toBe('zoom');
+		expect(setCurveMode).toHaveBeenCalledWith('period');
 	});
 
-	it('shows the period mode title and icon when curveMode is period', () => {
+	it('marks zoom as the active curve mode', () => {
+		mockSettings({ curveMode: 'zoom' });
+		mockChartData();
+
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+
+		expect(screen.getByRole('button', { name: 'zoom' })).toHaveAttribute('aria-pressed', 'true');
+		expect(screen.getByRole('button', { name: 'period' })).toHaveAttribute('aria-pressed', 'false');
+	});
+
+	it('marks period as the active curve mode', () => {
 		mockSettings({ curveMode: 'period' });
 		mockChartData();
 
 		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
 
-		expect(screen.getByTitle('Period Mode: Show period performance')).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'period' })).toHaveAttribute('aria-pressed', 'true');
+		expect(screen.getByRole('button', { name: 'zoom' })).toHaveAttribute('aria-pressed', 'false');
 	});
 
 	it('renders the AreaChart with the chartData from useEquityChartData', () => {

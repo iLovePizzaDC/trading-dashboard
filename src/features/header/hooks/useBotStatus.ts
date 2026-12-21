@@ -10,10 +10,6 @@ const CLOCK_TICK_MS = 30_000;
 function resolveIsTradingDay(marketStatus: MarketStatus | null, nowNY: DateTime): boolean {
 	if (!marketStatus) return false;
 
-	if (marketStatus.is_trading_day != null) {
-		return marketStatus.is_trading_day;
-	}
-
 	const nextOpen = marketStatus.next_open
 		? DateTime.fromISO(marketStatus.next_open, { setZone: true }).setZone('America/New_York')
 		: null;
@@ -73,7 +69,10 @@ export function useBotStatus(
 			!ranToday;
 
 		const marketIsOpen =
-			nextOpen !== null && nextClose !== null && nowUTC >= nextOpen && nowUTC < nextClose;
+			nextOpen !== null &&
+			nextClose !== null &&
+			nowUTC < nextClose &&
+			nextClose.toMillis() <= nextOpen.toMillis();
 
 		return {
 			rebalanceDaysLeft: Math.max(

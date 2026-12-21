@@ -20,8 +20,10 @@ function buildCandidate(overrides: Partial<Candidate> = {}): Candidate {
 		passes_trend: true,
 		selected: true,
 		rejected_reason: null,
+		bought: false,
+		held: false,
 		...overrides,
-	} as Candidate;
+	};
 }
 
 describe('<DecisionCardRow />', () => {
@@ -110,6 +112,40 @@ describe('<DecisionCardRow />', () => {
 		render(<DecisionCardRow candidate={buildCandidate({ selected: true })} />);
 
 		expect(screen.getByTestId('tooltip-content')).toHaveTextContent('selected');
+	});
+
+	it('shows "bought" when the candidate was bought on this run', () => {
+		render(<DecisionCardRow candidate={buildCandidate({ selected: true, bought: true })} />);
+
+		expect(screen.getByTestId('tooltip-content')).toHaveTextContent('bought');
+	});
+
+	it('shows "held" when the candidate is already held', () => {
+		render(
+			<DecisionCardRow
+				candidate={buildCandidate({
+					selected: true,
+					held: true,
+					rejected_reason: 'already_held',
+				})}
+			/>,
+		);
+
+		expect(screen.getByTestId('tooltip-content')).toHaveTextContent('held');
+	});
+
+	it('shows the correlated peer when rejected_reason is correlated', () => {
+		render(
+			<DecisionCardRow
+				candidate={buildCandidate({
+					selected: false,
+					rejected_reason: 'correlated',
+					correlated_with: 'SOXX',
+				})}
+			/>,
+		);
+
+		expect(screen.getByTestId('tooltip-content')).toHaveTextContent('correlated · SOXX');
 	});
 
 	it('maps every known rejected_reason key to its label inside the tooltip content', () => {

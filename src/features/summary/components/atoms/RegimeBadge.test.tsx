@@ -32,6 +32,19 @@ describe('<RegimeBadge />', () => {
 		expect(screen.getByTestId('regime-badge')).toHaveClass('text-emerald-300');
 	});
 
+	it('renders a readable label for very_bearish_recovering', () => {
+		render(<RegimeBadge regime='very_bearish_recovering' />);
+
+		expect(screen.getByText('very bearish')).toBeInTheDocument();
+	});
+
+	it('applies crash colors for a "crash" regime', () => {
+		const { container } = render(<RegimeBadge regime='crash' />);
+
+		expect(container.firstChild).toHaveClass('bg-orange-500/10', 'border-orange-500/25');
+		expect(screen.getByText('crash')).toHaveClass('text-orange-300');
+	});
+
 	it('does not crash when given a regime not present in regimeColors', () => {
 		expect(() => render(<RegimeBadge regime={'sideways' as Regime} />)).not.toThrow();
 	});

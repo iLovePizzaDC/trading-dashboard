@@ -1,5 +1,3 @@
-import type { Regime } from '@/shared/constants/regime';
-
 export type Summary = {
 	last_run: string;
 	portfolio_value: number;
@@ -11,7 +9,7 @@ export type Summary = {
 	profit: number;
 	rolling_4w: number | null;
 	spy_4w: number | null;
-	regime: Regime;
+	regime: string;
 	total_trades: number;
 	winrate: number;
 	avg_win: number;

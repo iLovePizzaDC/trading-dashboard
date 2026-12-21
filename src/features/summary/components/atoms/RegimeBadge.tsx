@@ -1,18 +1,13 @@
-import { regimeColors } from '@/features/summary/constants/regime-badge';
-import type { Regime } from '@/shared/constants/regime';
+import { REGIME_FALLBACK_STYLE, regimeColors } from '@/features/summary/constants/regime-badge';
+import { regimeLabel } from '@/features/summary/utils/regime';
+import { isRegime } from '@/shared/constants/regime';
 
 interface IRegimeBadge {
-	regime: Regime;
+	regime: string;
 }
 
 function RegimeBadge({ regime }: IRegimeBadge) {
-	const colors = regimeColors[regime] ?? {
-		dot: 'bg-white/40',
-		text: 'text-white/40',
-		border: 'border-white/10',
-		bg: 'bg-white/5',
-		glow: '',
-	};
+	const colors = isRegime(regime) ? regimeColors[regime] : REGIME_FALLBACK_STYLE;
 
 	return (
 		<div
@@ -37,7 +32,7 @@ function RegimeBadge({ regime }: IRegimeBadge) {
 				className={`text-xs font-semibold uppercase tracking-wider ${colors.text}`}
 				data-testid='regime-badge'
 			>
-				{regime}
+				{regimeLabel(regime)}
 			</span>
 		</div>
 	);

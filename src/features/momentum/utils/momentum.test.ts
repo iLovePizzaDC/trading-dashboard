@@ -10,8 +10,10 @@ function buildCandidate(overrides: Partial<Candidate> = {}): Candidate {
 		passes_trend: true,
 		selected: false,
 		rejected_reason: null,
+		bought: false,
+		held: false,
 		...overrides,
-	} as Candidate;
+	};
 }
 
 function buildDecision(overrides: Partial<DecisionEntry> = {}): DecisionEntry {
