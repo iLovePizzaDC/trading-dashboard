@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.0](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.10.2...v1.11.0) (2026-12-21)
+
+
+### Features
+
+* align with python service ([#135](https://github.com/iLovePizzaDC/trading-dashboard/issues/135)) ([96b5a60](https://github.com/iLovePizzaDC/trading-dashboard/commit/96b5a60557b528fcc231842ef5a91a9b6e5669b2))
+* align with python service ([#135](https://github.com/iLovePizzaDC/trading-dashboard/issues/135)) ([667642c](https://github.com/iLovePizzaDC/trading-dashboard/commit/667642c8bf1bbed92ce916b0212d76ec26c8d853))
+
 ## [1.10.2](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.10.1...v1.10.2) (2026-08-12)
 
 ### Bug Fixes
