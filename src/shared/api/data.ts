@@ -14,6 +14,18 @@ async function fetchOk(url: string): Promise<Response> {
 	return res;
 }
 
+async function fetchOptional(url: string): Promise<Response | null> {
+	const res = await fetch(url);
+	if (res.status === 404) return null;
+	if (!res.ok) throw new Error(`Failed to fetch ${url}: ${res.status}`);
+
+	// Vite serves index.html for missing public files instead of a 404.
+	const contentType = res.headers.get('content-type') ?? '';
+	if (contentType.includes('text/html')) return null;
+
+	return res;
+}
+
 function parseEquityCsv(text: string): EquityPoint[] {
 	const { data } = Papa.parse<string[]>(text, { header: false });
 	return data
@@ -52,12 +64,14 @@ export async function fetchTrades(version: string): Promise<Trade[]> {
 }
 
 export async function fetchOpenStops(version: string): Promise<OpenStops> {
-	const res = await fetchOk(`/data/open_stops.json?v=${version}`);
+	const res = await fetchOptional(`/data/open_stops.json?v=${version}`);
+	if (!res) return {};
 	return res.json();
 }
 
 export async function fetchStopHistory(version: string): Promise<StopHistory> {
-	const res = await fetchOk(`/data/stop_history.json?v=${version}`);
+	const res = await fetchOptional(`/data/stop_history.json?v=${version}`);
+	if (!res) return {};
 	return res.json();
 }
 
@@ -67,7 +81,8 @@ export async function fetchDecisions(version: string): Promise<DecisionEntry[]> 
 }
 
 export async function fetchRegime(version: string): Promise<RegimeEntry[]> {
-	const res = await fetchOk(`/data/regime_log.csv?v=${version}`);
+	const res = await fetchOptional(`/data/regime_log.csv?v=${version}`);
+	if (!res) return [];
 	const text = await res.text();
 	const { data } = Papa.parse<RegimeEntry>(text, { header: true });
 	return data.filter((row) => row.date);
@@ -75,11 +90,6 @@ export async function fetchRegime(version: string): Promise<RegimeEntry[]> {
 
 export async function fetchLastRebalanceDate(version: string): Promise<string> {
 	const res = await fetchOk(`/data/last_rebalance.txt?v=${version}`);
-	return await res.text();
-}
-
-export async function fetchLastWeeklyReportDate(version: string): Promise<string> {
-	const res = await fetchOk(`/data/last_weekly_report.txt?v=${version}`);
 	return await res.text();
 }
 

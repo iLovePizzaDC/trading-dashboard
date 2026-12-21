@@ -4,6 +4,9 @@ export type Candidate = {
 	passes_trend: boolean;
 	selected: boolean;
 	rejected_reason: string | null;
+	bought?: boolean;
+	held?: boolean;
+	correlated_with?: string;
 };
 
 export type DecisionEntry = {

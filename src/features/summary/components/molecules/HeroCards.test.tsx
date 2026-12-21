@@ -78,21 +78,34 @@ describe('<HeroCards />', () => {
 		expect(screen.getByTestId('regime-badge')).toHaveAttribute('data-regime', 'bearish');
 	});
 
-	it('shows "full exposure" when regime is "bullish"', () => {
+	it('shows the fallback subtitle when regime is "bullish" and no log entry is given', () => {
 		render(<HeroCards portfolioValue={10000} profit={100} regime='bullish' />);
 
-		expect(screen.getByText('full exposure')).toBeInTheDocument();
+		expect(screen.getByText('wider ATR stops')).toBeInTheDocument();
 	});
 
-	it('shows "reduced exposure" when regime is "bearish"', () => {
+	it('shows the fallback subtitle when regime is "bearish" and no log entry is given', () => {
 		render(<HeroCards portfolioValue={10000} profit={100} regime='bearish' />);
 
-		expect(screen.getByText('reduced exposure')).toBeInTheDocument();
+		expect(screen.getByText('tighter ATR stops')).toBeInTheDocument();
 	});
 
-	it('shows "reduced exposure" for any regime other than "bullish"', () => {
-		render(<HeroCards portfolioValue={10000} profit={100} regime={'neutral' as any} />);
+	it('shows size and ATR from the latest regime log entry', () => {
+		render(
+			<HeroCards
+				portfolioValue={10000}
+				profit={100}
+				regime='crash'
+				regimeEntry={{
+					date: '2026-09-09',
+					regime: 'crash',
+					regime_factor: '0.5',
+					atr_multiplier: '3.0',
+					spy_close: '500.00',
+				}}
+			/>,
+		);
 
-		expect(screen.getByText('reduced exposure')).toBeInTheDocument();
+		expect(screen.getByText('50% size · ATR 3.0')).toBeInTheDocument();
 	});
 });

@@ -1,3 +1,4 @@
+import CurveModeToggle from '@/features/equity/components/atoms/CurveModeToggle';
 import EquityTooltip from '@/features/equity/components/atoms/EquityTooltip';
 import type { EquityPoint } from '@/shared/types/equity';
 
@@ -54,8 +55,14 @@ function EquityCurve({ data, deposits, decisions }: IEquityCurve) {
 	const currentValue = chartData[chartData.length - 1]?.equity ?? 0;
 
 	const displayValue = hoveredValue ?? currentValue;
-	const isPos = currentValue >= filteredStartValue;
+	const hasChartData = chartData.length > 0;
+	const isPos = hasChartData && currentValue >= filteredStartValue;
 	const color = isPos ? '#4ade80' : '#f87171';
+	const badgeLabel = !hasChartData
+		? 'n/a'
+		: relative
+			? `${(displayValue - 100).toFixed(2)}%`
+			: usd(displayValue);
 
 	return (
 		<Card
@@ -65,63 +72,55 @@ function EquityCurve({ data, deposits, decisions }: IEquityCurve) {
 					onClick={() => setRelative((prev) => !prev)}
 					className={`text-sm font-medium ${isPos ? 'text-green-400' : 'text-red-400'} cursor-pointer transition-all`}
 				>
-					{relative ? `${(displayValue - 100).toFixed(2)}%` : usd(displayValue)}
+					{badgeLabel}
 				</button>
 			}
 		>
-			<div className='mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
-				<DateRangeFilter range={range} setRange={setRange} />
+			<div className='mb-3 flex flex-col gap-2'>
+				<div className='flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between'>
+					<DateRangeFilter range={range} setRange={setRange} />
 
-				<div className='flex items-center justify-between gap-4 text-xs sm:justify-end'>
-					<span className='flex items-center gap-1 text-white/60'>
-						<span
-							className={`h-2 w-2 rounded-full ${isPos ? 'bg-green-400' : 'bg-red-400'}`}
-							data-testid='bot-indicator'
-						/>
-						Bot
-					</span>
+					<div className='flex items-center justify-between gap-4 text-xs sm:justify-end'>
+						<span className='flex items-center gap-1 text-white/60'>
+							<span
+								className={`h-2 w-2 rounded-full ${isPos ? 'bg-green-400' : 'bg-red-400'}`}
+								data-testid='bot-indicator'
+							/>
+							Bot
+						</span>
 
-					<button
-						onClick={() => setShowSpy((prev) => !prev)}
-						className={`flex items-center gap-1 transition cursor-pointer ${
-							showSpy ? 'text-white/60' : 'text-white/25'
-						}`}
-					>
-						<span
-							className={`h-2 w-2 rounded-full border ${
-								showSpy ? 'border-white/50 bg-transparent' : 'border-white/20 bg-transparent'
+						<button
+							onClick={() => setShowSpy((prev) => !prev)}
+							className={`flex items-center gap-1 transition cursor-pointer ${
+								showSpy ? 'text-white/60' : 'text-white/25'
 							}`}
-							style={
-								showSpy
-									? {
-											background:
-												'repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0px,rgba(255,255,255,.5) 3px,transparent 3px,transparent 6px)',
-										}
-									: {}
-							}
-						/>
-						SPY
-					</button>
+						>
+							<span
+								className={`h-2 w-2 rounded-full border ${
+									showSpy ? 'border-white/50 bg-transparent' : 'border-white/20 bg-transparent'
+								}`}
+								style={
+									showSpy
+										? {
+												background:
+													'repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0px,rgba(255,255,255,.5) 3px,transparent 3px,transparent 6px)',
+											}
+										: {}
+								}
+							/>
+							SPY
+						</button>
 
-					<button
-						onClick={() => setCurveMode((prev) => (prev === 'zoom' ? 'period' : 'zoom'))}
-						className='text-white/40 hover:text-white/70 transition cursor-pointer'
-						title={
-							curveMode === 'zoom'
-								? 'Zoom Mode: Filter by date range'
-								: 'Period Mode: Show period performance'
-						}
-					>
-						{curveMode === 'zoom' ? '🔍' : '📊'}
-					</button>
-
-					<button
-						onClick={() => setRelative((prev) => !prev)}
-						className='text-white/40 hover:text-white/70 transition cursor-pointer'
-					>
-						{relative ? '% return' : '$ value'}
-					</button>
+						<button
+							onClick={() => setRelative((prev) => !prev)}
+							className='text-white/40 hover:text-white/70 transition cursor-pointer'
+						>
+							{relative ? '% return' : '$ value'}
+						</button>
+					</div>
 				</div>
+
+				<CurveModeToggle curveMode={curveMode} setCurveMode={setCurveMode} />
 			</div>
 
 			<ResponsiveContainer width='100%' height={240}>

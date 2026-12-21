@@ -1,7 +1,7 @@
+import { decisionStatusLabel } from '@/features/decisions/utils/decision-status';
 import Tooltip from '@/shared/components/atoms/Tooltip';
 import { SECTOR_MAP } from '@/shared/constants/sectors';
 import type { Candidate } from '@/shared/types/decisions';
-import { DECISION_REASON_LABEL } from '@/features/decisions/consts/decisions';
 
 interface IDecisionCardRow {
 	candidate: Candidate;
@@ -9,7 +9,7 @@ interface IDecisionCardRow {
 }
 
 function DecisionCardRow({ candidate, isLast = false }: IDecisionCardRow) {
-	const { symbol, momentum, passes_trend, selected, rejected_reason } = candidate;
+	const { symbol, momentum, passes_trend, selected } = candidate;
 	const pctLabel = momentum !== null ? (momentum * 100).toFixed(1) : null;
 	const barWidth = momentum !== null ? Math.min(momentum * 100, 100) : 0;
 	const symbolName = SECTOR_MAP[symbol];
@@ -23,14 +23,10 @@ function DecisionCardRow({ candidate, isLast = false }: IDecisionCardRow) {
 							content={
 								<p className='flex flex-col'>
 									<span>{symbolName}</span>
-									{selected ? (
-										<span className='text-green-400'>selected</span>
+									{selected || candidate.bought || candidate.held ? (
+										<span className='text-green-400'>{decisionStatusLabel(candidate)}</span>
 									) : (
-										<span className='text-white/30'>
-											{rejected_reason
-												? (DECISION_REASON_LABEL[rejected_reason] ?? rejected_reason)
-												: '—'}
-										</span>
+										<span className='text-white/30'>{decisionStatusLabel(candidate)}</span>
 									)}
 								</p>
 							}
