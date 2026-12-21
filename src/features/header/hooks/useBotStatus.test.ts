@@ -29,8 +29,7 @@ function secondsFor(isoUTC: string): string {
 
 function buildMarketStatus(overrides: Partial<MarketStatus> = {}): MarketStatus {
 	return {
-		is_trading_day: true,
-		next_open: '2026-07-06T13:30:00.000Z',
+		next_open: '2026-07-07T13:30:00.000Z',
 		next_close: '2026-07-06T20:00:00.000Z',
 		...overrides,
 	};
@@ -130,76 +129,21 @@ describe('useBotStatus', () => {
 		expect(result.current?.isRunning).toBe(false);
 	});
 
-	it('uses marketStatus.is_trading_day when it is true', () => {
+	it('treats isTradingDay as true when next_close is still on the current NY calendar day', () => {
 		setNow(NOW_UTC);
 
-		const marketStatus = buildMarketStatus({
-			is_trading_day: true,
-			next_open: '2026-07-07T13:30:00.000Z',
-			next_close: '2026-07-07T20:00:00.000Z',
-		});
-
 		const { result } = renderHook(() =>
-			useBotStatus(LAST_REBALANCE, marketStatus, DATA_VERSION_NOT_RAN_TODAY),
+			useBotStatus(LAST_REBALANCE, buildMarketStatus(), DATA_VERSION_NOT_RAN_TODAY),
 		);
 
 		expect(result.current?.isTradingDay).toBe(true);
-	});
-
-	it('uses marketStatus.is_trading_day when it is false', () => {
-		setNow(NOW_UTC);
-
-		const marketStatus = buildMarketStatus({
-			is_trading_day: false,
-			next_open: '2026-07-06T13:30:00.000Z',
-			next_close: '2026-07-06T20:00:00.000Z',
-		});
-
-		const { result } = renderHook(() =>
-			useBotStatus(LAST_REBALANCE, marketStatus, DATA_VERSION_NOT_RAN_TODAY),
-		);
-
-		expect(result.current?.isTradingDay).toBe(false);
-		expect(result.current?.isRunning).toBe(false);
-	});
-
-	it('falls back to next_open/next_close NY calendar day when is_trading_day is null', () => {
-		setNow(NOW_UTC);
-
-		const marketStatus = buildMarketStatus({
-			is_trading_day: null,
-			next_open: '2026-07-06T13:30:00.000Z',
-			next_close: '2026-07-06T20:00:00.000Z',
-		});
-
-		const { result } = renderHook(() =>
-			useBotStatus(LAST_REBALANCE, marketStatus, DATA_VERSION_NOT_RAN_TODAY),
-		);
-
-		expect(result.current?.isTradingDay).toBe(true);
-	});
-
-	it('treats isTradingDay as true via next_close when next_open is a different NY day and is_trading_day is null', () => {
-		setNow('2026-07-06T18:00:00.000Z');
-
-		const marketStatus = buildMarketStatus({
-			is_trading_day: null,
-			next_open: '2026-07-07T13:30:00.000Z',
-			next_close: '2026-07-06T20:00:00.000Z',
-		});
-
-		const { result } = renderHook(() =>
-			useBotStatus(LAST_REBALANCE, marketStatus, DATA_VERSION_NOT_RAN_TODAY),
-		);
-
-		expect(result.current?.isTradingDay).toBe(true);
+		expect(result.current?.marketIsOpen).toBe(true);
 	});
 
 	it('treats isTradingDay as false when next_open and next_close fall on a different NY calendar day than now', () => {
 		setNow(NOW_UTC);
 
 		const marketStatus = buildMarketStatus({
-			is_trading_day: null,
 			next_open: '2026-07-07T13:30:00.000Z',
 			next_close: '2026-07-07T20:00:00.000Z',
 		});
@@ -216,8 +160,13 @@ describe('useBotStatus', () => {
 	it('is a trading day but not running/open when now is before the run window and before market open', () => {
 		setNow('2026-07-06T10:00:00.000Z');
 
+		const marketStatus = buildMarketStatus({
+			next_open: '2026-07-06T13:30:00.000Z',
+			next_close: '2026-07-06T20:00:00.000Z',
+		});
+
 		const { result } = renderHook(() =>
-			useBotStatus(LAST_REBALANCE, buildMarketStatus(), DATA_VERSION_NOT_RAN_TODAY),
+			useBotStatus(LAST_REBALANCE, marketStatus, DATA_VERSION_NOT_RAN_TODAY),
 		);
 
 		expect(result.current?.isTradingDay).toBe(true);
@@ -225,14 +174,19 @@ describe('useBotStatus', () => {
 		expect(result.current?.marketIsOpen).toBe(false);
 	});
 
-	it('is a trading day but not running/open when now is after the run window and after market close', () => {
+	it('is not a trading day after the close once next_open and next_close move to the next session', () => {
 		setNow('2026-07-06T21:00:00.000Z');
 
+		const marketStatus = buildMarketStatus({
+			next_open: '2026-07-07T13:30:00.000Z',
+			next_close: '2026-07-07T20:00:00.000Z',
+		});
+
 		const { result } = renderHook(() =>
-			useBotStatus(LAST_REBALANCE, buildMarketStatus(), DATA_VERSION_NOT_RAN_TODAY),
+			useBotStatus(LAST_REBALANCE, marketStatus, DATA_VERSION_NOT_RAN_TODAY),
 		);
 
-		expect(result.current?.isTradingDay).toBe(true);
+		expect(result.current?.isTradingDay).toBe(false);
 		expect(result.current?.isRunning).toBe(false);
 		expect(result.current?.marketIsOpen).toBe(false);
 	});

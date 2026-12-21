@@ -1,15 +1,17 @@
 import MetricItem from '@/features/summary/components/atoms/MetricItem';
 import RegimeBadge from '@/features/summary/components/atoms/RegimeBadge';
-import type { Regime } from '@/shared/constants/regime';
+import { regimeDetail } from '@/features/summary/utils/regime';
+import type { RegimeEntry } from '@/shared/types/regime';
 import { isPos, usd } from '@/shared/utils/currency';
 
 interface IHeroCards {
 	portfolioValue: number;
 	profit: number;
-	regime: Regime;
+	regime: string;
+	regimeEntry?: RegimeEntry | null;
 }
 
-function HeroCards({ portfolioValue, profit, regime }: IHeroCards) {
+function HeroCards({ portfolioValue, profit, regime, regimeEntry = null }: IHeroCards) {
 	return (
 		<div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
 			<div className='md:col-span-2'>
@@ -40,9 +42,7 @@ function HeroCards({ portfolioValue, profit, regime }: IHeroCards) {
 
 				<RegimeBadge regime={regime} />
 
-				<p className='text-xs text-white/30'>
-					{regime === 'bullish' ? 'full exposure' : 'reduced exposure'}
-				</p>
+				<p className='text-xs text-white/30'>{regimeDetail(regime, regimeEntry)}</p>
 			</div>
 		</div>
 	);

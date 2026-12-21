@@ -67,7 +67,7 @@ vi.mock('@/shared/hooks/useFetch', () => ({
 function mockFetches({
 	lastRebalance = { data: '2026-06-20T00:00:00.000Z', loading: false, error: null },
 	marketStatus = {
-		data: { next_open: '2026-07-06T13:30:00.000Z', next_close: '2026-07-06T20:00:00.000Z' },
+		data: { next_open: '2026-07-07T13:30:00.000Z', next_close: '2026-07-06T20:00:00.000Z' },
 		loading: false,
 		error: null,
 	},
@@ -124,7 +124,7 @@ describe('<Header />', () => {
 
 		expect(useBotStatus).toHaveBeenCalledWith(
 			'2026-06-20T00:00:00.000Z',
-			{ next_open: '2026-07-06T13:30:00.000Z', next_close: '2026-07-06T20:00:00.000Z' },
+			{ next_open: '2026-07-07T13:30:00.000Z', next_close: '2026-07-06T20:00:00.000Z' },
 			'1783863000',
 		);
 	});
