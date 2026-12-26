@@ -24,7 +24,7 @@ function DecisionsCard({ data }: IDecisionsCard) {
 	const extra = sorted.slice(previewCount);
 
 	return (
-		<Card title='last decisions' badge={<p className='text-xs text-white/30'>{formattedDate}</p>}>
+		<Card title='last entry check' badge={<p className='text-xs text-white/30'>{formattedDate}</p>}>
 			{preview.map((candidate, index) => (
 				<DecisionCardRow
 					key={candidate.symbol}

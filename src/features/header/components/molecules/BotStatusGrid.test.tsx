@@ -110,32 +110,39 @@ describe('<BotStatusGrid />', () => {
 		expect(statusCard).toHaveAttribute('data-highlight', 'false');
 	});
 
-	it('shows "today" for the Rebalance card when rebalanceDaysLeft is 0', () => {
+	it('labels the schedule card as the trailing-stop update', () => {
+		render(<BotStatusGrid {...baseProps} />);
+
+		const trailCard = screen.getAllByTestId('stat-card')[1];
+		expect(trailCard).toHaveAttribute('data-label', 'Trail stops');
+	});
+
+	it('shows "today" for the Trail stops card when rebalanceDaysLeft is 0', () => {
 		render(<BotStatusGrid {...baseProps} rebalanceDaysLeft={0} />);
 
 		const rebalanceCard = screen.getAllByTestId('stat-card')[1];
 		expect(rebalanceCard).toHaveAttribute('data-value', 'today');
 	});
 
-	it('shows "tomorrow" for the Rebalance card when rebalanceDaysLeft is 1', () => {
+	it('shows "tomorrow" for the Trail stops card when rebalanceDaysLeft is 1', () => {
 		render(<BotStatusGrid {...baseProps} rebalanceDaysLeft={1} />);
 
 		const rebalanceCard = screen.getAllByTestId('stat-card')[1];
 		expect(rebalanceCard).toHaveAttribute('data-value', 'tomorrow');
 	});
 
-	it('shows "in Nd" for the Rebalance card when rebalanceDaysLeft is greater than 1', () => {
+	it('shows "in Nd" for the Trail stops card when rebalanceDaysLeft is greater than 1', () => {
 		render(<BotStatusGrid {...baseProps} rebalanceDaysLeft={7} />);
 
 		const rebalanceCard = screen.getAllByTestId('stat-card')[1];
 		expect(rebalanceCard).toHaveAttribute('data-value', 'in 7d');
 	});
 
-	it('passes rebalanceNextDate and rebalancePct to the Rebalance card', () => {
+	it('passes the next trail date, cadence and progress to the Trail stops card', () => {
 		render(<BotStatusGrid {...baseProps} rebalanceNextDate='2026-08-01' rebalancePct={33} />);
 
 		const rebalanceCard = screen.getAllByTestId('stat-card')[1];
-		expect(rebalanceCard).toHaveAttribute('data-sub', '2026-08-01');
+		expect(rebalanceCard).toHaveAttribute('data-sub', '2026-08-01 · every 30d');
 		expect(rebalanceCard).toHaveAttribute('data-progress', '33');
 	});
 
@@ -228,7 +235,9 @@ describe('<BotStatusGrid />', () => {
 	it('shows the lastUpdated text when provided', () => {
 		render(<BotStatusGrid {...baseProps} lastUpdated='2026-07-06 @ 15:30:00' />);
 
-		expect(screen.getByText('updated 2026-07-06 @ 15:30:00')).toBeInTheDocument();
+		expect(
+			screen.getByText('updated 2026-07-06 @ 15:30:00 · exits and entries checked daily'),
+		).toBeInTheDocument();
 	});
 
 	it('shows a loading skeleton when lastUpdated is not provided', () => {
@@ -241,14 +250,14 @@ describe('<BotStatusGrid />', () => {
 	it('makes the footer visible (opacity-100) when visible is true', () => {
 		render(<BotStatusGrid {...baseProps} visible lastUpdated='x' />);
 
-		const footer = screen.getByText('updated x');
+		const footer = screen.getByText('updated x · exits and entries checked daily');
 		expect(footer).toHaveClass('opacity-100', 'translate-y-0');
 	});
 
 	it('keeps the footer hidden (opacity-0) when visible is false', () => {
 		render(<BotStatusGrid {...baseProps} visible={false} lastUpdated='x' />);
 
-		const footer = screen.getByText('updated x');
+		const footer = screen.getByText('updated x · exits and entries checked daily');
 		expect(footer).toHaveClass('opacity-0', 'translate-y-1');
 	});
 });

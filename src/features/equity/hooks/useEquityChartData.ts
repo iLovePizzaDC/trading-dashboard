@@ -1,17 +1,17 @@
 import type { EquityCurveMode } from '@/features/equity/constants/equity';
 import {
 	applyRangeAndMode,
-	findRebalanceIndexes,
+	findTradeIndexes,
 	normalizeToRelative,
 } from '@/features/equity/utils/equity-curve';
 import type { Range } from '@/shared/constants/date-range';
-import type { DecisionEntry } from '@/shared/types/decisions';
 import type { EquityPoint } from '@/shared/types/equity';
+import type { Trade } from '@/shared/types/trades';
 import { useMemo } from 'react';
 
 export function useEquityChartData(
 	data: EquityPoint[],
-	decisions: DecisionEntry[],
+	trades: Trade[],
 	relative: boolean,
 	curveMode: EquityCurveMode,
 	range: Range,
@@ -23,13 +23,10 @@ export function useEquityChartData(
 		[allChartData, range, curveMode, relative, data],
 	);
 
-	const rebalanceIndexes = useMemo(
-		() => findRebalanceIndexes(chartData, decisions),
-		[chartData, decisions],
-	);
+	const tradeIndexes = useMemo(() => findTradeIndexes(chartData, trades), [chartData, trades]);
 
 	return {
 		chartData,
-		rebalanceIndexes,
+		tradeIndexes,
 	};
 }

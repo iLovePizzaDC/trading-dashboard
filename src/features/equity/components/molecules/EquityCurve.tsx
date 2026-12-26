@@ -7,8 +7,8 @@ import { useEquityChartData } from '@/features/equity/hooks/useEquityChartData';
 import { useEquitySettings } from '@/features/equity/hooks/useEquitySettings';
 import Card from '@/shared/components/atoms/Card';
 import DateRangeFilter from '@/shared/components/atoms/DateRangeFilter';
-import type { DecisionEntry } from '@/shared/types/decisions';
 import type { Deposit } from '@/shared/types/deposits';
+import type { Trade } from '@/shared/types/trades';
 import { usd } from '@/shared/utils/currency';
 import {
 	Area,
@@ -25,10 +25,10 @@ import {
 interface IEquityCurve {
 	data: EquityPoint[];
 	deposits: Deposit[];
-	decisions: DecisionEntry[];
+	trades: Trade[];
 }
 
-function EquityCurve({ data, deposits, decisions }: IEquityCurve) {
+function EquityCurve({ data, deposits, trades }: IEquityCurve) {
 	const {
 		showSpy,
 		setShowSpy,
@@ -41,13 +41,7 @@ function EquityCurve({ data, deposits, decisions }: IEquityCurve) {
 		range,
 		setRange,
 	} = useEquitySettings(data);
-	const { chartData, rebalanceIndexes } = useEquityChartData(
-		data,
-		decisions,
-		relative,
-		curveMode,
-		range,
-	);
+	const { chartData, tradeIndexes } = useEquityChartData(data, trades, relative, curveMode, range);
 
 	const unfilteredStartValue = data[0]?.equity ?? 0;
 	const unfilteredSpyStartValue = data.find((d) => d.spy != null)?.spy ?? 0;
@@ -111,6 +105,11 @@ function EquityCurve({ data, deposits, decisions }: IEquityCurve) {
 							SPY
 						</button>
 
+						<span className='flex items-center gap-1 text-white/30'>
+							<span className='inline-block h-3 w-px border-l border-dashed border-white/30' />
+							trades
+						</span>
+
 						<button
 							onClick={() => setRelative((prev) => !prev)}
 							className='text-white/40 hover:text-white/70 transition cursor-pointer'
@@ -144,7 +143,7 @@ function EquityCurve({ data, deposits, decisions }: IEquityCurve) {
 						strokeDasharray='4 4'
 					/>
 
-					{rebalanceIndexes.map((i) => (
+					{tradeIndexes.map((i) => (
 						<ReferenceLine
 							key={i}
 							x={chartData[i]?.date}

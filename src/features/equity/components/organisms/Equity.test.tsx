@@ -1,19 +1,19 @@
 import Equity from '@/features/equity/components/organisms/Equity';
-import { fetchBotEquity, fetchDecisions, fetchDeposits, fetchSpyEquity } from '@/shared/api/data';
+import { fetchBotEquity, fetchDeposits, fetchSpyEquity, fetchTrades } from '@/shared/api/data';
 import { useFetch } from '@/shared/hooks/useFetch';
-import type { DecisionEntry } from '@/shared/types/decisions';
 import type { Deposit } from '@/shared/types/deposits';
 import type { EquityPoint } from '@/shared/types/equity';
+import type { Trade } from '@/shared/types/trades';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/equity/components/molecules/EquityCurve', () => ({
-	default: ({ data, deposits, decisions }: any) => (
+	default: ({ data, deposits, trades }: any) => (
 		<div
 			data-testid='equity-curve'
 			data-length={data.length}
 			data-deposits={deposits.length}
-			data-decisions={decisions.length}
+			data-trades={trades.length}
 			data-spy-values={JSON.stringify(data.map((d: any) => d.spy))}
 		/>
 	),
@@ -37,7 +37,7 @@ vi.mock('@/shared/api/data', () => ({
 	fetchBotEquity: vi.fn(),
 	fetchSpyEquity: vi.fn(),
 	fetchDeposits: vi.fn(),
-	fetchDecisions: vi.fn(),
+	fetchTrades: vi.fn(),
 }));
 
 vi.mock('@/shared/hooks/useFetch', () => ({
@@ -54,26 +54,33 @@ function buildDeposit(overrides: Partial<Deposit> = {}): Deposit {
 	return { date: '2026-01-15', amount: 500, ...overrides } as Deposit;
 }
 
-function buildDecision(overrides: Partial<DecisionEntry> = {}): DecisionEntry {
-	return { date: '2026-01-01', candidates: [], ...overrides } as DecisionEntry;
+function buildTrade(overrides: Partial<Trade> = {}): Trade {
+	return {
+		date: '2026-01-01',
+		symbol: 'XLK',
+		action: 'buy',
+		shares: 1,
+		price: 100,
+		...overrides,
+	};
 }
 
 function mockFetches({
 	botEquity = { data: [buildEquityPoint()], loading: false, error: null },
 	spyEquity = { data: [buildEquityPoint()], loading: false, error: null },
 	deposits = { data: [buildDeposit()], loading: false, error: null },
-	decisions = { data: [buildDecision()], loading: false, error: null },
+	trades = { data: [buildTrade()], loading: false, error: null },
 }: {
 	botEquity?: FetchState<EquityPoint[]>;
 	spyEquity?: FetchState<EquityPoint[]>;
 	deposits?: FetchState<Deposit[]>;
-	decisions?: FetchState<DecisionEntry[]>;
+	trades?: FetchState<Trade[]>;
 } = {}) {
 	vi.mocked(useFetch).mockImplementation((fn: any) => {
 		if (fn === fetchBotEquity) return botEquity as any;
 		if (fn === fetchSpyEquity) return spyEquity as any;
 		if (fn === fetchDeposits) return deposits as any;
-		if (fn === fetchDecisions) return decisions as any;
+		if (fn === fetchTrades) return trades as any;
 		throw new Error('useFetch called with an unexpected fetch function');
 	});
 }
@@ -91,7 +98,7 @@ describe('<Equity />', () => {
 		expect(useFetch).toHaveBeenCalledWith(fetchBotEquity);
 		expect(useFetch).toHaveBeenCalledWith(fetchSpyEquity);
 		expect(useFetch).toHaveBeenCalledWith(fetchDeposits);
-		expect(useFetch).toHaveBeenCalledWith(fetchDecisions);
+		expect(useFetch).toHaveBeenCalledWith(fetchTrades);
 	});
 
 	it('renders the skeleton when botEquity is loading', () => {
@@ -118,8 +125,8 @@ describe('<Equity />', () => {
 		expect(screen.getByTestId('equity-skeleton')).toBeInTheDocument();
 	});
 
-	it('renders the skeleton when decisions is loading', () => {
-		mockFetches({ decisions: { data: null, loading: true, error: null } });
+	it('renders the skeleton when trades is loading', () => {
+		mockFetches({ trades: { data: null, loading: true, error: null } });
 
 		render(<Equity />);
 
@@ -177,16 +184,16 @@ describe('<Equity />', () => {
 		expect(screen.getByTestId('equity-error')).toBeInTheDocument();
 	});
 
-	it('renders the error state when decisions has an error', () => {
-		mockFetches({ decisions: { data: null, loading: false, error: new Error('fail') } });
+	it('renders the error state when trades has an error', () => {
+		mockFetches({ trades: { data: null, loading: false, error: new Error('fail') } });
 
 		render(<Equity />);
 
 		expect(screen.getByTestId('equity-error')).toBeInTheDocument();
 	});
 
-	it('renders the error state when decisions data is missing', () => {
-		mockFetches({ decisions: { data: null, loading: false, error: null } });
+	it('renders the error state when trades data is missing', () => {
+		mockFetches({ trades: { data: null, loading: false, error: null } });
 
 		render(<Equity />);
 
@@ -213,14 +220,14 @@ describe('<Equity />', () => {
 				loading: false,
 				error: null,
 			},
-			decisions: { data: [buildDecision()], loading: false, error: null },
+			trades: { data: [buildTrade()], loading: false, error: null },
 		});
 
 		render(<Equity />);
 
 		expect(screen.getByTestId('equity-curve')).toHaveAttribute('data-length', '2');
 		expect(screen.getByTestId('equity-curve')).toHaveAttribute('data-deposits', '2');
-		expect(screen.getByTestId('equity-curve')).toHaveAttribute('data-decisions', '1');
+		expect(screen.getByTestId('equity-curve')).toHaveAttribute('data-trades', '1');
 
 		expect(screen.getByTestId('monthly-heatmap')).toHaveAttribute('data-length', '2');
 		expect(screen.getByTestId('monthly-heatmap')).toHaveAttribute('data-deposits', '2');
