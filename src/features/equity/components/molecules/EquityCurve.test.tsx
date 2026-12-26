@@ -1,9 +1,9 @@
 import EquityCurve from '@/features/equity/components/molecules/EquityCurve';
 import { useEquityChartData } from '@/features/equity/hooks/useEquityChartData';
 import { useEquitySettings } from '@/features/equity/hooks/useEquitySettings';
-import type { DecisionEntry } from '@/shared/types/decisions';
 import type { Deposit } from '@/shared/types/deposits';
 import type { EquityPoint } from '@/shared/types/equity';
+import type { Trade } from '@/shared/types/trades';
 import { usd } from '@/shared/utils/currency';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -93,12 +93,15 @@ function buildDeposit(overrides: Partial<Deposit> = {}): Deposit {
 	} as Deposit;
 }
 
-function buildDecision(overrides: Partial<DecisionEntry> = {}): DecisionEntry {
+function buildTrade(overrides: Partial<Trade> = {}): Trade {
 	return {
 		date: '2026-01-15',
-		candidates: [],
+		symbol: 'XLK',
+		action: 'buy',
+		shares: 1,
+		price: 100,
 		...overrides,
-	} as DecisionEntry;
+	};
 }
 
 function mockSettings(overrides: Partial<ReturnType<typeof useEquitySettings>> = {}) {
@@ -126,11 +129,11 @@ function mockChartData(
 		{ date: '2026-01-01', equity: 100 },
 		{ date: '2026-01-02', equity: 110 },
 	],
-	rebalanceIndexes: number[] = [],
+	tradeIndexes: number[] = [],
 ) {
 	vi.mocked(useEquityChartData).mockReturnValue({
 		chartData,
-		rebalanceIndexes,
+		tradeIndexes,
 	} as ReturnType<typeof useEquityChartData>);
 }
 
@@ -145,7 +148,7 @@ describe('<EquityCurve />', () => {
 		mockSettings();
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('card-title')).toHaveTextContent('equity curve');
 	});
@@ -155,28 +158,28 @@ describe('<EquityCurve />', () => {
 		mockChartData();
 
 		const data = [buildEquityPoint()];
-		render(<EquityCurve data={data} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={data} deposits={[]} trades={[]} />);
 
 		expect(useEquitySettings).toHaveBeenCalledWith(data);
 	});
 
-	it('calls useEquityChartData with data, decisions, relative, curveMode and range', () => {
+	it('calls useEquityChartData with data, trades, relative, curveMode and range', () => {
 		mockSettings({ relative: false, curveMode: 'period', range: '3M' });
 		mockChartData();
 
 		const data = [buildEquityPoint()];
-		const decisions = [buildDecision()];
+		const trades = [buildTrade()];
 
-		render(<EquityCurve data={data} deposits={[]} decisions={decisions} />);
+		render(<EquityCurve data={data} deposits={[]} trades={trades} />);
 
-		expect(useEquityChartData).toHaveBeenCalledWith(data, decisions, false, 'period', '3M');
+		expect(useEquityChartData).toHaveBeenCalledWith(data, trades, false, 'period', '3M');
 	});
 
 	it('shows n/a on the badge when the selected range has no points', () => {
 		mockSettings({ relative: true, hoveredValue: null });
 		mockChartData([]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('card-badge')).toHaveTextContent('n/a');
 	});
@@ -188,7 +191,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-02', equity: 110 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('card-badge')).toHaveTextContent('10.00%');
 	});
@@ -200,7 +203,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-02', equity: 110 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(usd).toHaveBeenCalledWith(110);
 		expect(screen.getByTestId('card-badge')).toHaveTextContent('$110');
@@ -213,7 +216,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-02', equity: 110 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('card-badge')).toHaveTextContent('-5.00%');
 	});
@@ -225,7 +228,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-02', equity: 110 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('card-badge').firstChild).toHaveClass('text-green-400');
 	});
@@ -237,7 +240,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-02', equity: 90 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('card-badge').firstChild).toHaveClass('text-red-400');
 	});
@@ -248,7 +251,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ relative: true, setRelative });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		await user.click(screen.getByTestId('card-badge').firstChild as HTMLElement);
 
@@ -263,7 +266,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ relative: true, setRelative });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		await user.click(screen.getByRole('button', { name: '% return' }));
 
@@ -274,7 +277,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ relative: false });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByRole('button', { name: '$ value' })).toBeInTheDocument();
 	});
@@ -286,7 +289,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-02', equity: 90 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('bot-indicator')).toHaveClass('bg-red-400');
 	});
@@ -295,7 +298,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ range: '6M' });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('date-range-filter')).toHaveAttribute(
 			'data-range',
@@ -309,7 +312,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ showSpy: false, setShowSpy });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		await user.click(screen.getByRole('button', { name: /SPY/ }));
 
@@ -320,7 +323,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ showSpy: true });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		const line = screen.getByTestId('line');
 		expect(line).toHaveAttribute('data-datakey', 'spy');
@@ -330,7 +333,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ showSpy: false });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.queryByTestId('line')).not.toBeInTheDocument();
 	});
@@ -341,7 +344,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ curveMode: 'zoom', setCurveMode });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		await user.click(screen.getByRole('button', { name: 'period' }));
 
@@ -352,7 +355,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ curveMode: 'zoom' });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByRole('button', { name: 'zoom' })).toHaveAttribute('aria-pressed', 'true');
 		expect(screen.getByRole('button', { name: 'period' })).toHaveAttribute('aria-pressed', 'false');
@@ -362,7 +365,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ curveMode: 'period' });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByRole('button', { name: 'period' })).toHaveAttribute('aria-pressed', 'true');
 		expect(screen.getByRole('button', { name: 'zoom' })).toHaveAttribute('aria-pressed', 'false');
@@ -376,7 +379,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-03', equity: 120 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('area-chart')).toHaveAttribute('data-length', '3');
 	});
@@ -385,7 +388,7 @@ describe('<EquityCurve />', () => {
 		mockSettings({ relative: true });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint({ equity: 100 })]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint({ equity: 100 })]} deposits={[]} trades={[]} />);
 
 		const referenceLines = screen.getAllByTestId('reference-line');
 		const baseline = referenceLines.find((el) => el.getAttribute('data-y') === '100');
@@ -396,14 +399,14 @@ describe('<EquityCurve />', () => {
 		mockSettings({ relative: false });
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint({ equity: 250 })]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint({ equity: 250 })]} deposits={[]} trades={[]} />);
 
 		const referenceLines = screen.getAllByTestId('reference-line');
 		const baseline = referenceLines.find((el) => el.getAttribute('data-y') === '250');
 		expect(baseline).toBeDefined();
 	});
 
-	it('renders a reference line for each rebalance index using the chart date', () => {
+	it('renders a reference line for each trade index using the chart date', () => {
 		mockSettings();
 		mockChartData(
 			[
@@ -414,13 +417,13 @@ describe('<EquityCurve />', () => {
 			[1, 2],
 		);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		const referenceLines = screen.getAllByTestId('reference-line');
-		const rebalanceDates = referenceLines.map((el) => el.getAttribute('data-x'));
+		const tradeDates = referenceLines.map((el) => el.getAttribute('data-x'));
 
-		expect(rebalanceDates).toContain('2026-01-02');
-		expect(rebalanceDates).toContain('2026-01-03');
+		expect(tradeDates).toContain('2026-01-02');
+		expect(tradeDates).toContain('2026-01-03');
 	});
 
 	it('renders a deposit reference line with a formatted DepositLabel', () => {
@@ -431,7 +434,7 @@ describe('<EquityCurve />', () => {
 			<EquityCurve
 				data={[buildEquityPoint()]}
 				deposits={[buildDeposit({ amount: 500, date: '2026-02-10' })]}
-				decisions={[]}
+				trades={[]}
 			/>,
 		);
 
@@ -447,7 +450,7 @@ describe('<EquityCurve />', () => {
 			<EquityCurve
 				data={[buildEquityPoint()]}
 				deposits={[buildDeposit({ date: '2026-02-10' })]}
-				decisions={[]}
+				trades={[]}
 			/>,
 		);
 
@@ -466,7 +469,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-02', equity: 110 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint({ equity: 300 })]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint({ equity: 300 })]} deposits={[]} trades={[]} />);
 
 		const tooltip = screen.getByTestId('equity-tooltip');
 		expect(tooltip).toHaveAttribute('data-positive', 'true');
@@ -479,7 +482,7 @@ describe('<EquityCurve />', () => {
 		mockSettings();
 		mockChartData();
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('area')).toHaveAttribute('data-datakey', 'equity');
 	});
@@ -491,7 +494,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-02', equity: 110 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('area')).toHaveAttribute('data-stroke', '#4ade80');
 	});
@@ -503,7 +506,7 @@ describe('<EquityCurve />', () => {
 			{ date: '2026-01-02', equity: 90 },
 		]);
 
-		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} decisions={[]} />);
+		render(<EquityCurve data={[buildEquityPoint()]} deposits={[]} trades={[]} />);
 
 		expect(screen.getByTestId('area')).toHaveAttribute('data-stroke', '#f87171');
 	});

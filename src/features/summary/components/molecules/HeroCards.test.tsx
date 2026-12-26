@@ -81,13 +81,13 @@ describe('<HeroCards />', () => {
 	it('shows the fallback subtitle when regime is "bullish" and no log entry is given', () => {
 		render(<HeroCards portfolioValue={10000} profit={100} regime='bullish' />);
 
-		expect(screen.getByText('wider ATR stops')).toBeInTheDocument();
+		expect(screen.getByText('ATR 5.5')).toBeInTheDocument();
 	});
 
 	it('shows the fallback subtitle when regime is "bearish" and no log entry is given', () => {
 		render(<HeroCards portfolioValue={10000} profit={100} regime='bearish' />);
 
-		expect(screen.getByText('tighter ATR stops')).toBeInTheDocument();
+		expect(screen.getByText('ATR 3.0')).toBeInTheDocument();
 	});
 
 	it('shows size and ATR from the latest regime log entry', () => {

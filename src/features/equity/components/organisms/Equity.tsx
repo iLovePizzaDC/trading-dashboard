@@ -2,7 +2,7 @@ import EquityCurve from '@/features/equity/components/molecules/EquityCurve';
 import EquityError from '@/features/equity/components/molecules/EquityError';
 import EquitySkeleton from '@/features/equity/components/molecules/EquitySkeleton';
 import MonthlyHeatmap from '@/features/equity/components/molecules/MonthlyHeatmap';
-import { fetchBotEquity, fetchDecisions, fetchDeposits, fetchSpyEquity } from '@/shared/api/data';
+import { fetchBotEquity, fetchDeposits, fetchSpyEquity, fetchTrades } from '@/shared/api/data';
 import { useFetch } from '@/shared/hooks/useFetch';
 
 function Equity() {
@@ -21,13 +21,9 @@ function Equity() {
 		loading: depositsLoading,
 		error: depositsError,
 	} = useFetch(fetchDeposits);
-	const {
-		data: decisions,
-		loading: decisionsLoading,
-		error: decisionsError,
-	} = useFetch(fetchDecisions);
+	const { data: trades, loading: tradesLoading, error: tradesError } = useFetch(fetchTrades);
 
-	if (botEquityLoading || spyEquityLoading || depositsLoading || decisionsLoading)
+	if (botEquityLoading || spyEquityLoading || depositsLoading || tradesLoading)
 		return <EquitySkeleton />;
 	if (
 		botEquityError ||
@@ -36,8 +32,8 @@ function Equity() {
 		!spyEquity ||
 		depositsError ||
 		!deposits ||
-		decisionsError ||
-		!decisions
+		tradesError ||
+		!trades
 	)
 		return <EquityError />;
 
@@ -50,7 +46,7 @@ function Equity() {
 
 	return (
 		<div className='grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr] items-start'>
-			<EquityCurve data={mergedData} deposits={deposits} decisions={decisions} />
+			<EquityCurve data={mergedData} deposits={deposits} trades={trades} />
 			<MonthlyHeatmap data={botEquity} deposits={deposits} />
 		</div>
 	);

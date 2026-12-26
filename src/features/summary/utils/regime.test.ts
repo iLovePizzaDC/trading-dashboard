@@ -69,8 +69,8 @@ describe('regimeDetail', () => {
 		).toBe('no new entries');
 	});
 
-	it('falls back to ATR wording when no log entry exists', () => {
-		expect(regimeDetail('bullish', null)).toBe('wider ATR stops');
-		expect(regimeDetail('bearish', null)).toBe('tighter ATR stops');
+	it('falls back to the current ATR multipliers when no log entry exists', () => {
+		expect(regimeDetail('bullish', null)).toBe('ATR 5.5');
+		expect(regimeDetail('bearish', null)).toBe('ATR 3.0');
 	});
 });
