@@ -42,6 +42,22 @@ function SummarySkeleton() {
 				</div>
 			</div>
 
+			<div
+				data-testid='strategy-card-skeleton'
+				className='rounded-xl border border-white/10 bg-linear-to-br from-white/5 to-white/0 p-4'
+			>
+				<SkeletonBox className='mb-3 h-2 w-16' />
+				<div className='grid grid-cols-2 gap-3 md:grid-cols-3'>
+					{Array.from({ length: 6 }).map((_, i) => (
+						<div key={i}>
+							<SkeletonBox className='mb-2 h-2 w-12' />
+							<SkeletonBox className='mb-1 h-4 w-16' />
+							<SkeletonBox className='h-2 w-20' />
+						</div>
+					))}
+				</div>
+			</div>
+
 			<SummaryCardsShell activeTab={activeTab} handleTabChange={() => {}}>
 				<div className='overflow-hidden' style={{ height: 240 }}>
 					<div className='grid grid-cols-2 gap-4 md:grid-cols-3'>

@@ -69,7 +69,7 @@ describe('<DecisionHistory />', () => {
 
 		render(<DecisionHistory data={data} />);
 
-		expect(screen.getByTestId('card-title')).toHaveTextContent('decision history');
+		expect(screen.getByTestId('card-title')).toHaveTextContent('entry checks');
 		expect(screen.getByTestId('card-badge')).toHaveTextContent('2 entries');
 	});
 

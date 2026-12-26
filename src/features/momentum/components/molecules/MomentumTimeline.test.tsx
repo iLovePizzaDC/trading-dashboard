@@ -143,7 +143,7 @@ describe('<MomentumTimeline />', () => {
 		render(<MomentumTimeline data={[]} />);
 
 		expect(screen.getByTestId('line-chart')).toBeInTheDocument();
-		expect(screen.queryByText('Not enough rebalance data yet.')).not.toBeInTheDocument();
+		expect(screen.queryByText('Not enough decision data yet.')).not.toBeInTheDocument();
 	});
 
 	it('shows the empty-state message when there are fewer than 2 timeline entries', () => {
@@ -154,7 +154,7 @@ describe('<MomentumTimeline />', () => {
 
 		render(<MomentumTimeline data={[]} />);
 
-		expect(screen.getByText('Not enough rebalance data yet.')).toBeInTheDocument();
+		expect(screen.getByText('Not enough decision data yet.')).toBeInTheDocument();
 		expect(screen.queryByTestId('line-chart')).not.toBeInTheDocument();
 	});
 
@@ -164,7 +164,7 @@ describe('<MomentumTimeline />', () => {
 
 		render(<MomentumTimeline data={[]} />);
 
-		expect(screen.getByText('Not enough rebalance data yet.')).toBeInTheDocument();
+		expect(screen.getByText('Not enough decision data yet.')).toBeInTheDocument();
 	});
 
 	it('passes the timeline data to the LineChart', () => {

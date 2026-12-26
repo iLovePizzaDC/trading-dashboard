@@ -1,4 +1,5 @@
 import HeroCards from '@/features/summary/components/molecules/HeroCards';
+import StrategyCard from '@/features/summary/components/molecules/StrategyCard';
 import SummaryCards from '@/features/summary/components/molecules/SummaryCards';
 import SummaryError from '@/features/summary/components/molecules/SummaryError';
 import SummarySkeleton from '@/features/summary/components/molecules/SummarySkeleton';
@@ -14,14 +15,17 @@ function Summary() {
 
 	if (error || !data) return <SummaryError />;
 
+	const regimeEntry = latestRegimeEntry(regimeLog);
+
 	return (
 		<div className='space-y-4'>
 			<HeroCards
 				portfolioValue={data.portfolio_value}
 				profit={data.profit}
 				regime={data.regime}
-				regimeEntry={latestRegimeEntry(regimeLog)}
+				regimeEntry={regimeEntry}
 			/>
+			<StrategyCard regimeEntry={regimeEntry} />
 			<SummaryCards summary={data} />
 		</div>
 	);

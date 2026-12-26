@@ -18,6 +18,12 @@ vi.mock('@/features/summary/components/molecules/HeroCards', () => ({
 	),
 }));
 
+vi.mock('@/features/summary/components/molecules/StrategyCard', () => ({
+	default: ({ regimeEntry }: any) => (
+		<div data-testid='strategy-card' data-atr={regimeEntry?.atr_multiplier ?? ''} />
+	),
+}));
+
 vi.mock('@/features/summary/components/molecules/SummaryCards', () => ({
 	default: ({ summary }: { summary: SummaryType }) => (
 		<div data-testid='summary-cards' data-portfolio-value={summary.portfolio_value} />
@@ -116,6 +122,7 @@ describe('<Summary />', () => {
 
 		expect(screen.getByTestId('summary-skeleton')).toBeInTheDocument();
 		expect(screen.queryByTestId('hero-cards')).not.toBeInTheDocument();
+		expect(screen.queryByTestId('strategy-card')).not.toBeInTheDocument();
 		expect(screen.queryByTestId('summary-cards')).not.toBeInTheDocument();
 		expect(screen.queryByTestId('summary-error')).not.toBeInTheDocument();
 	});
@@ -191,6 +198,7 @@ describe('<Summary />', () => {
 		expect(heroCards).toHaveAttribute('data-regime-factor', '1.0');
 
 		expect(screen.getByTestId('summary-cards')).toHaveAttribute('data-portfolio-value', '20000');
+		expect(screen.getByTestId('strategy-card')).toHaveAttribute('data-atr', '3.0');
 	});
 
 	it('still renders when the regime log is missing', () => {

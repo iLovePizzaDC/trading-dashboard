@@ -56,7 +56,7 @@ function MomentumTimeline({ data }: IMomentumTimeline) {
 				<DateRangeFilter range={range} setRange={setRange} excludedRanges={EXCLUDED_RANGES} />
 			</div>
 			{timeline.length < 2 ? (
-				<p className='py-6 text-center text-xs text-white/30'>Not enough rebalance data yet.</p>
+				<p className='py-6 text-center text-xs text-white/30'>Not enough decision data yet.</p>
 			) : (
 				<div className='h-48'>
 					<ResponsiveContainer width='100%' height='100%'>

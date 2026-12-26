@@ -27,7 +27,7 @@ This dashboard visualizes the output of a sector rotation trading bot that I des
 - Trade history and analysis
 - Position tracking
 - Market regime information
-- Decision logging and rebalance history
+- Daily exit checks, entry snapshots, and trailing-stop updates
 
 ## 🏗️ Architecture
 

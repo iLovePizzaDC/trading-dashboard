@@ -25,7 +25,7 @@ function DecisionHistory({ data }: IDecisionHistory) {
 
 	return (
 		<Card
-			title='decision history'
+			title='entry checks'
 			badge={<p className='text-xs text-white/30'>{sorted.length} entries</p>}
 		>
 			<div

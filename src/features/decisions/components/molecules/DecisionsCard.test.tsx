@@ -100,7 +100,7 @@ describe('<DecisionsCard />', () => {
 
 		render(<DecisionsCard data={[older, latest]} />);
 
-		expect(screen.getByTestId('card-title')).toHaveTextContent('last decisions');
+		expect(screen.getByTestId('card-title')).toHaveTextContent('last entry check');
 		expect(screen.getByTestId('card-badge')).toHaveTextContent('01 Jul 2026');
 	});
 

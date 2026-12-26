@@ -3,7 +3,7 @@ function DecisionsError() {
 		<div className='grid grid-cols-1 md:grid-cols-2 gap-4 items-start'>
 			<div className='rounded-xl border border-red-500/30 bg-linear-to-br from-red-500/10 to-transparent p-4'>
 				<div className='mb-3 flex justify-between'>
-					<p className='text-xs uppercase tracking-wider text-red-300/70'>last decisions</p>
+					<p className='text-xs uppercase tracking-wider text-red-300/70'>last entry check</p>
 					<p className='text-xs text-red-300/50'>—</p>
 				</div>
 
@@ -16,7 +16,7 @@ function DecisionsError() {
 
 			<div className='rounded-xl border border-white/10 bg-linear-to-br from-white/5 to-white/0 p-4 opacity-40'>
 				<div className='mb-4 flex justify-between'>
-					<p className='text-xs uppercase tracking-wider text-white/40'>decision history</p>
+					<p className='text-xs uppercase tracking-wider text-white/40'>entry checks</p>
 					<p className='text-xs text-white/30'>—</p>
 				</div>
 

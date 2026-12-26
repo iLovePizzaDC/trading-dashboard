@@ -1,6 +1,7 @@
 import StatCard from '@/features/header/components/atoms/StatCard';
 import { getStatusCard, getTradingDayProgress } from '@/features/header/utils/status-card';
 import { formatAsBerlinTime, formatNextOpen } from '@/features/header/utils/time-helper';
+import { REBALANCE_DAYS } from '@/shared/constants/bot';
 
 interface IBotStatusGrid {
 	isTradingDay: boolean;
@@ -51,9 +52,9 @@ function BotStatusGrid({
 					highlight={isRunning}
 				/>
 				<StatCard
-					label='Rebalance'
+					label='Trail stops'
 					value={daysLeftString}
-					sub={rebalanceNextDate}
+					sub={`${rebalanceNextDate} · every ${REBALANCE_DAYS}d`}
 					progress={rebalancePct}
 					color='green'
 					delay='60ms'
@@ -85,7 +86,7 @@ function BotStatusGrid({
 				style={{ transitionDelay: visible ? '180ms' : '0ms' }}
 			>
 				{lastUpdated ? (
-					`updated ${lastUpdated}`
+					`updated ${lastUpdated} · exits and entries checked daily`
 				) : (
 					<span
 						className='inline-block h-2.5 w-28 animate-pulse rounded bg-white/10'
