@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.0](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.11.0...v1.12.0) (2026-12-26)
+
+
+### Features
+
+* show daily exits and current strategy rules ([#138](https://github.com/iLovePizzaDC/trading-dashboard/issues/138)) ([c12265b](https://github.com/iLovePizzaDC/trading-dashboard/commit/c12265b6da074c57d6ea29838a670eda567e918c))
+* show daily exits and current strategy rules ([#138](https://github.com/iLovePizzaDC/trading-dashboard/issues/138)) ([0034969](https://github.com/iLovePizzaDC/trading-dashboard/commit/0034969dad8638e5eddf963892f4dbfea14dcac4))
+
 ## [1.11.0](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.10.2...v1.11.0) (2026-12-21)
 
 
