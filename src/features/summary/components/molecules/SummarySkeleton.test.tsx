@@ -57,9 +57,16 @@ describe('<SummarySkeleton />', () => {
 		});
 	});
 
-	it('renders a total of 24 skeleton boxes', () => {
+	it('renders the strategy skeleton with six rule placeholders', () => {
 		render(<SummarySkeleton />);
 
-		expect(screen.getAllByTestId('summary-skeleton-box')).toHaveLength(24);
+		const strategy = screen.getByTestId('strategy-card-skeleton');
+		expect(within(strategy).getAllByTestId('summary-skeleton-box')).toHaveLength(19);
+	});
+
+	it('renders a total of 43 skeleton boxes', () => {
+		render(<SummarySkeleton />);
+
+		expect(screen.getAllByTestId('summary-skeleton-box')).toHaveLength(43);
 	});
 });

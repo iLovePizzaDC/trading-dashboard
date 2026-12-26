@@ -1,8 +1,8 @@
 import type { EquityCurveMode } from '@/features/equity/constants/equity';
 import type { ChartPoint } from '@/features/equity/types/equity';
 import type { Range } from '@/shared/constants/date-range';
-import type { DecisionEntry } from '@/shared/types/decisions';
 import type { EquityPoint } from '@/shared/types/equity';
+import type { Trade } from '@/shared/types/trades';
 import { cutoffDate } from '@/shared/utils/date-range';
 import { DateTime } from 'luxon';
 
@@ -73,15 +73,12 @@ export function applyRangeAndMode(
 	return rebaseToFilteredStart(filtered, originalData, relative);
 }
 
-export function findRebalanceIndexes(
-	chartData: ChartPoint[],
-	decisions: DecisionEntry[],
-): number[] {
+export function findTradeIndexes(chartData: ChartPoint[], trades: Trade[]): number[] {
 	if (!chartData.length) return [];
 
-	const decisionDateSet = new Set(decisions.map((d) => d.date));
+	const tradeDateSet = new Set(trades.map((trade) => trade.date));
 
 	return chartData
-		.map((point, i) => (decisionDateSet.has(point.date) ? i : -1))
+		.map((point, i) => (tradeDateSet.has(point.date) ? i : -1))
 		.filter((i) => i !== -1);
 }

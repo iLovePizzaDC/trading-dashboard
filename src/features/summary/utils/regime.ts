@@ -1,4 +1,5 @@
 import { REGIME_LABEL } from '@/features/summary/constants/regime-badge';
+import { ATR_MULTIPLIER_BEARISH, ATR_MULTIPLIER_BULLISH } from '@/shared/constants/bot';
 import { isRegime } from '@/shared/constants/regime';
 import type { RegimeEntry } from '@/shared/types/regime';
 
@@ -33,8 +34,8 @@ export function regimeDetail(regime: string, entry: RegimeEntry | null): string 
 		if (parts.length) return parts.join(' · ');
 	}
 
-	if (regime === 'bullish') return 'wider ATR stops';
+	if (regime === 'bullish') return `ATR ${ATR_MULTIPLIER_BULLISH.toFixed(1)}`;
 	if (regime === 'unknown') return 'regime unknown';
 	if (regime === 'very_bearish_no_recovery' || regime === 'crash') return 'defensive regime';
-	return 'tighter ATR stops';
+	return `ATR ${ATR_MULTIPLIER_BEARISH.toFixed(1)}`;
 }

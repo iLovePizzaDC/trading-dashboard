@@ -1,12 +1,12 @@
 import type { ChartPoint } from '@/features/equity/types/equity';
 import {
 	applyRangeAndMode,
-	findRebalanceIndexes,
+	findTradeIndexes,
 	normalizeToRelative,
 } from '@/features/equity/utils/equity-curve';
 import type { Range } from '@/shared/constants/date-range';
-import type { DecisionEntry } from '@/shared/types/decisions';
 import type { EquityPoint } from '@/shared/types/equity';
+import type { Trade } from '@/shared/types/trades';
 import { cutoffDate } from '@/shared/utils/date-range';
 import { DateTime } from 'luxon';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,8 +19,15 @@ function buildEquityPoint(overrides: Partial<EquityPoint> = {}): EquityPoint {
 	return { date: '2026-01-01', equity: 100, spy: null, ...overrides } as EquityPoint;
 }
 
-function buildDecision(overrides: Partial<DecisionEntry> = {}): DecisionEntry {
-	return { date: '2026-01-01', candidates: [], ...overrides } as DecisionEntry;
+function buildTrade(overrides: Partial<Trade> = {}): Trade {
+	return {
+		date: '2026-01-01',
+		symbol: 'XLK',
+		action: 'buy',
+		shares: 1,
+		price: 100,
+		...overrides,
+	};
 }
 
 describe('normalizeToRelative', () => {
@@ -265,56 +272,50 @@ describe('applyRangeAndMode', () => {
 	});
 });
 
-describe('findRebalanceIndexes', () => {
+describe('findTradeIndexes', () => {
 	it('returns an empty array when chartData is empty', () => {
-		expect(findRebalanceIndexes([], [buildDecision()])).toEqual([]);
+		expect(findTradeIndexes([], [buildTrade()])).toEqual([]);
 	});
 
-	it('returns an empty array when there are no decisions', () => {
+	it('returns an empty array when there are no trades', () => {
 		const chartData: ChartPoint[] = [{ date: '2026-01-01', equity: 100, spy: null }];
 
-		expect(findRebalanceIndexes(chartData, [])).toEqual([]);
+		expect(findTradeIndexes(chartData, [])).toEqual([]);
 	});
 
-	it('returns the indexes of chart points whose date matches a decision date', () => {
+	it('returns the indexes of chart points whose date matches a trade date', () => {
 		const chartData: ChartPoint[] = [
 			{ date: '2026-01-01', equity: 100, spy: null },
 			{ date: '2026-01-02', equity: 105, spy: null },
 			{ date: '2026-01-03', equity: 110, spy: null },
 		];
-		const decisions = [buildDecision({ date: '2026-01-02' })];
+		const trades = [buildTrade({ date: '2026-01-02' })];
 
-		expect(findRebalanceIndexes(chartData, decisions)).toEqual([1]);
+		expect(findTradeIndexes(chartData, trades)).toEqual([1]);
 	});
 
-	it('returns multiple indexes when multiple decision dates match', () => {
+	it('returns multiple indexes when multiple trade dates match', () => {
 		const chartData: ChartPoint[] = [
 			{ date: '2026-01-01', equity: 100, spy: null },
 			{ date: '2026-01-02', equity: 105, spy: null },
 			{ date: '2026-01-03', equity: 110, spy: null },
 		];
-		const decisions = [
-			buildDecision({ date: '2026-01-01' }),
-			buildDecision({ date: '2026-01-03' }),
-		];
+		const trades = [buildTrade({ date: '2026-01-01' }), buildTrade({ date: '2026-01-03' })];
 
-		expect(findRebalanceIndexes(chartData, decisions)).toEqual([0, 2]);
+		expect(findTradeIndexes(chartData, trades)).toEqual([0, 2]);
 	});
 
-	it('ignores decision dates that do not appear in chartData', () => {
+	it('ignores trade dates that do not appear in chartData', () => {
 		const chartData: ChartPoint[] = [{ date: '2026-01-01', equity: 100, spy: null }];
-		const decisions = [buildDecision({ date: '2099-01-01' })];
+		const trades = [buildTrade({ date: '2099-01-01' })];
 
-		expect(findRebalanceIndexes(chartData, decisions)).toEqual([]);
+		expect(findTradeIndexes(chartData, trades)).toEqual([]);
 	});
 
-	it('deduplicates repeated decision dates without producing duplicate indexes', () => {
+	it('deduplicates repeated trade dates without producing duplicate indexes', () => {
 		const chartData: ChartPoint[] = [{ date: '2026-01-01', equity: 100, spy: null }];
-		const decisions = [
-			buildDecision({ date: '2026-01-01' }),
-			buildDecision({ date: '2026-01-01' }),
-		];
+		const trades = [buildTrade({ date: '2026-01-01' }), buildTrade({ date: '2026-01-01' })];
 
-		expect(findRebalanceIndexes(chartData, decisions)).toEqual([0]);
+		expect(findTradeIndexes(chartData, trades)).toEqual([0]);
 	});
 });
