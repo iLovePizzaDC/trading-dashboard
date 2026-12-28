@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.2](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.12.1...v1.12.2) (2026-12-28)
+
+
+### Bug Fixes
+
+* mark Berlin days without a bot run as resting ([#144](https://github.com/iLovePizzaDC/trading-dashboard/issues/144)) ([4ff538f](https://github.com/iLovePizzaDC/trading-dashboard/commit/4ff538f1c7c3e73f5022061ef4e4c9faf64868f3))
+* mark Berlin days without a bot run as resting ([#144](https://github.com/iLovePizzaDC/trading-dashboard/issues/144)) ([5c93edd](https://github.com/iLovePizzaDC/trading-dashboard/commit/5c93edd08040b74f305b536799c06deb7c4f2b70))
+
 ## [1.12.1](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.12.0...v1.12.1) (2026-12-28)
 
 
