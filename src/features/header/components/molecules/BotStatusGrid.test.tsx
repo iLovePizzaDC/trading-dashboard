@@ -41,7 +41,6 @@ function mockStatusCard(overrides: Partial<ReturnType<typeof getStatusCard>> = {
 }
 
 const baseProps = {
-	isTradingDay: true,
 	visible: true,
 	isRunning: false,
 	ranToday: false,
@@ -72,10 +71,10 @@ describe('<BotStatusGrid />', () => {
 		expect(screen.getAllByTestId('stat-card')).toHaveLength(3);
 	});
 
-	it('calls getStatusCard with isRunning, ranToday, and isTradingDay', () => {
-		render(<BotStatusGrid {...baseProps} isRunning ranToday={false} isTradingDay />);
+	it('calls getStatusCard with isRunning and ranToday', () => {
+		render(<BotStatusGrid {...baseProps} isRunning ranToday={false} />);
 
-		expect(getStatusCard).toHaveBeenCalledWith(true, false, true);
+		expect(getStatusCard).toHaveBeenCalledWith(true, false);
 	});
 
 	it('passes the getStatusCard result to the Status card', () => {

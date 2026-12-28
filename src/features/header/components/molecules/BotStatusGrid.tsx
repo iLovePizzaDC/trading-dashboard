@@ -4,7 +4,6 @@ import { formatAsBerlinTime, formatNextOpen } from '@/features/header/utils/time
 import { REBALANCE_DAYS } from '@/shared/constants/bot';
 
 interface IBotStatusGrid {
-	isTradingDay: boolean;
 	visible: boolean;
 	isRunning: boolean;
 	ranToday: boolean;
@@ -18,7 +17,6 @@ interface IBotStatusGrid {
 }
 
 function BotStatusGrid({
-	isTradingDay,
 	visible,
 	isRunning,
 	ranToday,
@@ -30,7 +28,7 @@ function BotStatusGrid({
 	nextClose,
 	lastUpdated,
 }: IBotStatusGrid) {
-	const statusCard = getStatusCard(isRunning, ranToday, isTradingDay);
+	const statusCard = getStatusCard(isRunning, ranToday);
 	const daysLeftString =
 		rebalanceDaysLeft === 0
 			? 'today'
