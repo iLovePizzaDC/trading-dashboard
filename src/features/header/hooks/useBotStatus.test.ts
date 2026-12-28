@@ -154,7 +154,7 @@ describe('useBotStatus', () => {
 
 		expect(result.current?.isTradingDay).toBe(false);
 		expect(result.current?.marketIsOpen).toBe(false);
-		expect(result.current?.isRunning).toBe(false);
+		expect(result.current?.isRunning).toBe(true);
 	});
 
 	it('is a trading day but not running/open when now is before the run window and before market open', () => {
@@ -172,6 +172,22 @@ describe('useBotStatus', () => {
 		expect(result.current?.isTradingDay).toBe(true);
 		expect(result.current?.isRunning).toBe(false);
 		expect(result.current?.marketIsOpen).toBe(false);
+	});
+
+	it('still counts as running after the close, when the market clock has moved on', () => {
+		setNow('2026-07-06T14:00:00.000Z');
+
+		const marketStatus = buildMarketStatus({
+			next_open: '2026-07-07T13:30:00.000Z',
+			next_close: '2026-07-07T20:00:00.000Z',
+		});
+
+		const { result } = renderHook(() =>
+			useBotStatus(LAST_REBALANCE, marketStatus, DATA_VERSION_NOT_RAN_TODAY),
+		);
+
+		expect(result.current?.isTradingDay).toBe(false);
+		expect(result.current?.isRunning).toBe(true);
 	});
 
 	it('is not a trading day after the close once next_open and next_close move to the next session', () => {
