@@ -2,7 +2,7 @@ import { getStatusCard, getTradingDayProgress } from '@/features/header/utils/st
 import {
 	formatNextBotRun,
 	getBotRunTimeDE,
-	getNextBotRun,
+	runsOnBerlinDay,
 } from '@/features/header/utils/time-helper';
 import { DateTime, Settings } from 'luxon';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -10,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/features/header/utils/time-helper', () => ({
 	getBotRunTimeDE: vi.fn(),
 	formatNextBotRun: vi.fn(),
-	getNextBotRun: vi.fn(),
+	runsOnBerlinDay: vi.fn(),
 }));
 
 describe('getStatusCard', () => {
@@ -24,12 +24,7 @@ describe('getStatusCard', () => {
 
 		vi.mocked(getBotRunTimeDE).mockReturnValue('02:00');
 		vi.mocked(formatNextBotRun).mockReturnValue('tue 02:00');
-		vi.mocked(getNextBotRun).mockReturnValue(
-			DateTime.fromObject(
-				{ year: 2026, month: 7, day: 7, hour: 2, minute: 0 },
-				{ zone: 'Europe/Berlin' },
-			),
-		);
+		vi.mocked(runsOnBerlinDay).mockReturnValue(false);
 	});
 
 	afterEach(() => {
@@ -77,12 +72,7 @@ describe('getStatusCard', () => {
 	});
 
 	it('shows active when the next run is still later on the same Berlin day', () => {
-		vi.mocked(getNextBotRun).mockReturnValue(
-			DateTime.fromObject(
-				{ year: 2026, month: 7, day: 6, hour: 18, minute: 0 },
-				{ zone: 'Europe/Berlin' },
-			),
-		);
+		vi.mocked(runsOnBerlinDay).mockReturnValue(true);
 		vi.mocked(formatNextBotRun).mockReturnValue('mon 02:00');
 
 		const result = getStatusCard(false, false);

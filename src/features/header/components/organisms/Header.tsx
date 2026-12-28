@@ -5,6 +5,7 @@ import DownloadDropdown from '@/features/header/components/molecules/DownloadDro
 import { useBotStatus } from '@/features/header/hooks/useBotStatus';
 import { useLastUpdated } from '@/features/header/hooks/useLastUpdated';
 import type { StatusDotVariant } from '@/features/header/types/status-dot';
+import { runsOnBerlinDay } from '@/features/header/utils/time-helper';
 import { fetchLastRebalanceDate, fetchMarketStatus } from '@/shared/api/data';
 import { useDataVersionContext } from '@/shared/context/DataVersionContext';
 import { useFetch } from '@/shared/hooks/useFetch';
@@ -30,13 +31,11 @@ function Header() {
 
 	const [expanded, setExpanded] = useState(false);
 
-	const isTradingDay = status?.isTradingDay ?? false;
-
 	const dotVariant: StatusDotVariant = (() => {
 		if (!lastRebalance && !loading) return 'inactive';
 		if (loading || error) return 'weekend';
 		if (status?.isRunning) return 'running';
-		if (isTradingDay) return 'active';
+		if (status?.ranToday || (status && runsOnBerlinDay())) return 'active';
 		return 'weekend';
 	})();
 

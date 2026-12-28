@@ -9,6 +9,7 @@ import {
 	nextBusinessDay,
 	getRunWeekdayFromISO,
 	formatNextBotRun,
+	runsOnBerlinDay,
 } from '@/features/header/utils/time-helper';
 import { DateTime, Settings } from 'luxon';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -240,6 +241,26 @@ describe('formatNextBotRun', () => {
 		Settings.now = () => saturday.toMillis();
 
 		expect(formatNextBotRun()).toBe('tue 02:00');
+	});
+});
+
+describe('runsOnBerlinDay', () => {
+	it('is false on a Berlin Monday morning, when the next run is Tuesday', () => {
+		const mondayMorning = DateTime.fromObject(
+			{ year: 2026, month: 12, day: 28, hour: 8, minute: 44 },
+			{ zone: 'Europe/Berlin' },
+		);
+
+		expect(runsOnBerlinDay(mondayMorning)).toBe(false);
+	});
+
+	it('is true just before the Berlin run on the same calendar day', () => {
+		const beforeRun = DateTime.fromObject(
+			{ year: 2026, month: 12, day: 29, hour: 1, minute: 0 },
+			{ zone: 'Europe/Berlin' },
+		);
+
+		expect(runsOnBerlinDay(beforeRun)).toBe(true);
 	});
 });
 
