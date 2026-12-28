@@ -62,8 +62,13 @@ export function useBotStatus(
 
 		const minutesNow = nowNY.hour * 60 + nowNY.minute;
 
+		// The run is at 20:00 NY, after the cash session. By then the market
+		// clock has already rolled next_open to the following day, so the run
+		// window must not depend on isTradingDay.
+		const isRunWeekday = nowNY.weekday >= 1 && nowNY.weekday <= 5;
 		const isRunning =
-			isTradingDay &&
+			marketStatus !== null &&
+			isRunWeekday &&
 			minutesNow >= RUN_START.hours * 60 + RUN_START.minutes &&
 			minutesNow <= RUN_END.hours * 60 + RUN_END.minutes &&
 			!ranToday;

@@ -8,6 +8,7 @@ import {
 	isInRunWindow,
 	nextBusinessDay,
 	getRunWeekdayFromISO,
+	formatNextBotRun,
 } from '@/features/header/utils/time-helper';
 import { DateTime, Settings } from 'luxon';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -193,6 +194,52 @@ describe('getBotRunWeekday', () => {
 
 		expect(resultEarly).toBe(resultLate);
 		expect(resultEarly).toBe('tue');
+	});
+});
+
+describe('formatNextBotRun', () => {
+	afterEach(() => {
+		Settings.now = () => Date.now();
+	});
+
+	it('on a Berlin Monday morning points at Tuesday 02:00, after the US Monday session', () => {
+		const mondayMorning = DateTime.fromObject(
+			{ year: 2026, month: 12, day: 28, hour: 8, minute: 19 },
+			{ zone: 'Europe/Berlin' },
+		);
+		Settings.now = () => mondayMorning.toMillis();
+
+		expect(formatNextBotRun()).toBe('tue 02:00');
+	});
+
+	it('just before the Berlin run still names that same night', () => {
+		const beforeRun = DateTime.fromObject(
+			{ year: 2026, month: 12, day: 29, hour: 1, minute: 0 },
+			{ zone: 'Europe/Berlin' },
+		);
+		Settings.now = () => beforeRun.toMillis();
+
+		expect(formatNextBotRun()).toBe('tue 02:00');
+	});
+
+	it('after the Berlin run moves on to the following session', () => {
+		const afterRun = DateTime.fromObject(
+			{ year: 2026, month: 12, day: 29, hour: 3, minute: 0 },
+			{ zone: 'Europe/Berlin' },
+		);
+		Settings.now = () => afterRun.toMillis();
+
+		expect(formatNextBotRun()).toBe('wed 02:00');
+	});
+
+	it('after the Friday run skips the weekend and resumes Tuesday 02:00', () => {
+		const saturday = DateTime.fromObject(
+			{ year: 2026, month: 12, day: 26, hour: 10, minute: 0 },
+			{ zone: 'Europe/Berlin' },
+		);
+		Settings.now = () => saturday.toMillis();
+
+		expect(formatNextBotRun()).toBe('tue 02:00');
 	});
 });
 

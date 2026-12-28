@@ -72,10 +72,10 @@ describe('<BotStatusGrid />', () => {
 		expect(screen.getAllByTestId('stat-card')).toHaveLength(3);
 	});
 
-	it('calls getStatusCard with isRunning, ranToday, isTradingDay, and nextOpen', () => {
+	it('calls getStatusCard with isRunning, ranToday, and isTradingDay', () => {
 		render(<BotStatusGrid {...baseProps} isRunning ranToday={false} isTradingDay />);
 
-		expect(getStatusCard).toHaveBeenCalledWith(true, false, true, baseProps.nextOpen);
+		expect(getStatusCard).toHaveBeenCalledWith(true, false, true);
 	});
 
 	it('passes the getStatusCard result to the Status card', () => {

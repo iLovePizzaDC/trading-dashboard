@@ -30,7 +30,7 @@ function BotStatusGrid({
 	nextClose,
 	lastUpdated,
 }: IBotStatusGrid) {
-	const statusCard = getStatusCard(isRunning, ranToday, isTradingDay, nextOpen);
+	const statusCard = getStatusCard(isRunning, ranToday, isTradingDay);
 	const daysLeftString =
 		rebalanceDaysLeft === 0
 			? 'today'
