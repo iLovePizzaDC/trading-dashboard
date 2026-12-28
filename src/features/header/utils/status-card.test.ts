@@ -1,11 +1,16 @@
 import { getStatusCard, getTradingDayProgress } from '@/features/header/utils/status-card';
-import { formatNextBotRun, getBotRunTimeDE } from '@/features/header/utils/time-helper';
+import {
+	formatNextBotRun,
+	getBotRunTimeDE,
+	getNextBotRun,
+} from '@/features/header/utils/time-helper';
 import { DateTime, Settings } from 'luxon';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/header/utils/time-helper', () => ({
 	getBotRunTimeDE: vi.fn(),
 	formatNextBotRun: vi.fn(),
+	getNextBotRun: vi.fn(),
 }));
 
 describe('getStatusCard', () => {
@@ -19,6 +24,12 @@ describe('getStatusCard', () => {
 
 		vi.mocked(getBotRunTimeDE).mockReturnValue('02:00');
 		vi.mocked(formatNextBotRun).mockReturnValue('tue 02:00');
+		vi.mocked(getNextBotRun).mockReturnValue(
+			DateTime.fromObject(
+				{ year: 2026, month: 7, day: 7, hour: 2, minute: 0 },
+				{ zone: 'Europe/Berlin' },
+			),
+		);
 	});
 
 	afterEach(() => {
@@ -27,7 +38,7 @@ describe('getStatusCard', () => {
 	});
 
 	it('returns the running state when isRunning is true', () => {
-		const result = getStatusCard(true, false, true);
+		const result = getStatusCard(true, false);
 
 		expect(result).toEqual({
 			value: 'running now',
@@ -38,13 +49,13 @@ describe('getStatusCard', () => {
 	});
 
 	it('prioritizes isRunning over ranToday', () => {
-		const result = getStatusCard(true, true, true);
+		const result = getStatusCard(true, true);
 
 		expect(result.value).toBe('running now');
 	});
 
 	it('returns the "done" state when ranToday is true and not currently running', () => {
-		const result = getStatusCard(false, true, true);
+		const result = getStatusCard(false, true);
 
 		expect(result).toEqual({
 			value: 'mon — done',
@@ -54,34 +65,35 @@ describe('getStatusCard', () => {
 		});
 	});
 
-	it('prioritizes ranToday over isTradingDay', () => {
-		const result = getStatusCard(false, true, false);
-
-		expect(result.value).toBe('mon — done');
-	});
-
-	it('shows the Berlin run day, which is the day after the US session', () => {
-		const result = getStatusCard(false, false, true);
+	it('shows resting on a Berlin day when the next run is tomorrow', () => {
+		const result = getStatusCard(false, false);
 
 		expect(result).toEqual({
-			value: 'mon — active',
-			sub: 'runs tue 02:00',
-			progress: 0,
-			color: 'green',
+			value: 'mon — resting',
+			sub: 'resumes tue 02:00',
+			progress: 100,
+			color: 'amber',
 		});
 	});
 
-	it('returns the "resting" state when it is not a trading day', () => {
-		const result = getStatusCard(false, false, false);
+	it('shows active when the next run is still later on the same Berlin day', () => {
+		vi.mocked(getNextBotRun).mockReturnValue(
+			DateTime.fromObject(
+				{ year: 2026, month: 7, day: 6, hour: 18, minute: 0 },
+				{ zone: 'Europe/Berlin' },
+			),
+		);
+		vi.mocked(formatNextBotRun).mockReturnValue('mon 02:00');
 
-		expect(result.value).toBe('mon — resting');
-		expect(result.sub).toBe('resumes tue 02:00');
-		expect(result.color).toBe('amber');
-		expect(result.progress).toBe(100);
+		const result = getStatusCard(false, false);
+
+		expect(result.value).toBe('mon — active');
+		expect(result.sub).toBe('runs mon 02:00');
+		expect(result.color).toBe('green');
 	});
 
 	it('uses the current Berlin weekday as the card label', () => {
-		const result = getStatusCard(false, true, true);
+		const result = getStatusCard(false, true);
 
 		expect(result.value).toBe('mon — done');
 	});
