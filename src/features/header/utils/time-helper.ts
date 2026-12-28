@@ -78,6 +78,12 @@ export function formatNextBotRun(reference: DateTime = DateTime.now()): string {
 	return `${runBerlin.toFormat('ccc').toLowerCase()} ${runBerlin.toFormat('HH:mm')}`;
 }
 
+/** True when the next scheduled run still falls on the current Berlin calendar day. */
+export function runsOnBerlinDay(reference: DateTime = DateTime.now()): boolean {
+	const nowBerlin = reference.setZone('Europe/Berlin');
+	return getNextBotRun(reference).setZone('Europe/Berlin').hasSame(nowBerlin, 'day');
+}
+
 export function getRunWeekdayFromISO(iso: string): string {
 	const dt = DateTime.fromISO(iso, { setZone: true });
 	if (!dt.isValid) return '—';
