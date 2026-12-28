@@ -1,6 +1,7 @@
 import Header from '@/features/header/components/organisms/Header';
 import { useBotStatus } from '@/features/header/hooks/useBotStatus';
 import { useLastUpdated } from '@/features/header/hooks/useLastUpdated';
+import { runsOnBerlinDay } from '@/features/header/utils/time-helper';
 import { fetchLastRebalanceDate, fetchMarketStatus } from '@/shared/api/data';
 import { useDataVersionContext } from '@/shared/context/DataVersionContext';
 import { useFetch } from '@/shared/hooks/useFetch';
@@ -49,6 +50,10 @@ vi.mock('@/features/header/hooks/useBotStatus', () => ({
 
 vi.mock('@/features/header/hooks/useLastUpdated', () => ({
 	useLastUpdated: vi.fn(),
+}));
+
+vi.mock('@/features/header/utils/time-helper', () => ({
+	runsOnBerlinDay: vi.fn(),
 }));
 
 vi.mock('@/shared/api/data', () => ({
@@ -104,6 +109,7 @@ describe('<Header />', () => {
 
 		vi.mocked(useLastUpdated).mockReturnValue('2026-07-06 @ 15:30:00');
 		vi.mocked(useDataVersionContext).mockReturnValue('1783863000');
+		vi.mocked(runsOnBerlinDay).mockReturnValue(false);
 	});
 
 	it('renders BotNameRow and DownloadDropdown', () => {
@@ -350,34 +356,46 @@ describe('<Header />', () => {
 			expect(screen.getByTestId('bot-name-row')).toHaveAttribute('data-dot-variant', 'running');
 		});
 
-		it('prioritizes "running" over "active" when both isRunning and isTradingDay are true', () => {
+		it('prioritizes "running" over "active" when the bot is running', () => {
 			mockFetches();
-			mockStatus({ isRunning: true, isTradingDay: true });
+			mockStatus({ isRunning: true, ranToday: false });
+			vi.mocked(runsOnBerlinDay).mockReturnValue(true);
 
 			render(<Header />);
 
 			expect(screen.getByTestId('bot-name-row')).toHaveAttribute('data-dot-variant', 'running');
 		});
 
-		it('is "active" when isTradingDay is true and not running', () => {
+		it('is "active" when the next run is still on the current Berlin day', () => {
 			mockFetches();
-			mockStatus({ isRunning: false, isTradingDay: true });
+			mockStatus({ isRunning: false, ranToday: false, isTradingDay: true });
+			vi.mocked(runsOnBerlinDay).mockReturnValue(true);
 
 			render(<Header />);
 
 			expect(screen.getByTestId('bot-name-row')).toHaveAttribute('data-dot-variant', 'active');
 		});
 
-		it('is "weekend" when not running and not a trading day', () => {
+		it('is "active" after the bot has already run today', () => {
 			mockFetches();
-			mockStatus({ isRunning: false, isTradingDay: false });
+			mockStatus({ isRunning: false, ranToday: true, isTradingDay: false });
+
+			render(<Header />);
+
+			expect(screen.getByTestId('bot-name-row')).toHaveAttribute('data-dot-variant', 'active');
+		});
+
+		it('is "weekend" on a trading day when the next run is on a later Berlin day', () => {
+			mockFetches();
+			mockStatus({ isRunning: false, ranToday: false, isTradingDay: true });
+			vi.mocked(runsOnBerlinDay).mockReturnValue(false);
 
 			render(<Header />);
 
 			expect(screen.getByTestId('bot-name-row')).toHaveAttribute('data-dot-variant', 'weekend');
 		});
 
-		it('defaults isTradingDay to false (weekend) when status is null', () => {
+		it('defaults to "weekend" when status is null', () => {
 			mockFetches();
 			vi.mocked(useBotStatus).mockReturnValue(null);
 

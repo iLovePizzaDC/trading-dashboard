@@ -1,7 +1,7 @@
 import {
 	formatNextBotRun,
 	getBotRunTimeDE,
-	getNextBotRun,
+	runsOnBerlinDay,
 } from '@/features/header/utils/time-helper';
 import { DateTime } from 'luxon';
 
@@ -13,7 +13,7 @@ export function getStatusCard(
 	const nowBerlin = DateTime.now().setZone('Europe/Berlin');
 	const berlinToday = nowBerlin.toFormat('ccc').toLowerCase();
 	const nextRun = formatNextBotRun();
-	const runsToday = getNextBotRun().setZone('Europe/Berlin').hasSame(nowBerlin, 'day');
+	const runsToday = runsOnBerlinDay();
 
 	if (isRunning) {
 		return { value: 'running now', sub: `started at ${runTime}`, progress: 100, color: 'green' };
