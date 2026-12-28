@@ -1,14 +1,19 @@
-import { formatNextBotRun, getBotRunTimeDE } from '@/features/header/utils/time-helper';
+import {
+	formatNextBotRun,
+	getBotRunTimeDE,
+	getNextBotRun,
+} from '@/features/header/utils/time-helper';
 import { DateTime } from 'luxon';
 
 export function getStatusCard(
 	isRunning: boolean,
 	ranToday: boolean,
-	isTradingDay: boolean,
 ): { value: string; sub: string; progress: number; color: 'green' | 'amber' | 'blue' } {
 	const runTime = getBotRunTimeDE();
-	const berlinToday = DateTime.now().setZone('Europe/Berlin').toFormat('ccc').toLowerCase();
+	const nowBerlin = DateTime.now().setZone('Europe/Berlin');
+	const berlinToday = nowBerlin.toFormat('ccc').toLowerCase();
 	const nextRun = formatNextBotRun();
+	const runsToday = getNextBotRun().setZone('Europe/Berlin').hasSame(nowBerlin, 'day');
 
 	if (isRunning) {
 		return { value: 'running now', sub: `started at ${runTime}`, progress: 100, color: 'green' };
@@ -21,7 +26,7 @@ export function getStatusCard(
 			color: 'green',
 		};
 	}
-	if (isTradingDay) {
+	if (runsToday) {
 		return {
 			value: `${berlinToday} — active`,
 			sub: `runs ${nextRun}`,

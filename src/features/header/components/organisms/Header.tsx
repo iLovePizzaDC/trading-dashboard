@@ -69,7 +69,6 @@ function Header() {
 								nextClose={marketStatus.next_close ?? null}
 								lastUpdated={lastUpdated ?? undefined}
 								{...status}
-								isTradingDay={isTradingDay}
 							/>
 						)}
 					</div>
