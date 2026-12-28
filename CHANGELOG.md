@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.1](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.12.0...v1.12.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* show the Berlin run day after the US session ([#141](https://github.com/iLovePizzaDC/trading-dashboard/issues/141)) ([203ec06](https://github.com/iLovePizzaDC/trading-dashboard/commit/203ec060258ba39d741c0d069e5280686ea870ef))
+* show the Berlin run day after the US session ([#141](https://github.com/iLovePizzaDC/trading-dashboard/issues/141)) ([2692597](https://github.com/iLovePizzaDC/trading-dashboard/commit/2692597b2be053d08e5ed5897a7f22a5599b1fb0))
+
 ## [1.12.0](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.11.0...v1.12.0) (2026-12-26)
 
 
