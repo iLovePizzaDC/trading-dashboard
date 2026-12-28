@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.3](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.12.2...v1.12.3) (2026-12-28)
+
+
+### Bug Fixes
+
+* color the bot status dot from the Berlin run day ([#147](https://github.com/iLovePizzaDC/trading-dashboard/issues/147)) ([efb5895](https://github.com/iLovePizzaDC/trading-dashboard/commit/efb5895c0362eb2d5dc76f51b5fcddbf693c0e3b))
+* color the bot status dot from the Berlin run day ([#147](https://github.com/iLovePizzaDC/trading-dashboard/issues/147)) ([cb06547](https://github.com/iLovePizzaDC/trading-dashboard/commit/cb06547f7e8ff05e310ccae3d672d14730be6448))
+
 ## [1.12.2](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.12.1...v1.12.2) (2026-12-28)
 
 
