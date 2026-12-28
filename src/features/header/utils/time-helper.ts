@@ -53,6 +53,31 @@ export function getBotRunWeekday(reference: DateTime = DateTime.now()): string {
 	return runNY.setZone('Europe/Berlin').toFormat('ccc').toLowerCase();
 }
 
+/**
+ * Next scheduled bot run. The cron fires Mon–Fri at 20:00 New York, which is
+ * 02:00 the following calendar day in Berlin.
+ */
+export function getNextBotRun(reference: DateTime = DateTime.now()): DateTime {
+	const nowNY = reference.setZone('America/New_York');
+	let runNY = nowNY.set({
+		hour: BOT_START_TIME_NY.hour,
+		minute: BOT_START_TIME_NY.minute,
+		second: 0,
+		millisecond: 0,
+	});
+
+	if (runNY <= nowNY) runNY = runNY.plus({ days: 1 });
+
+	while (runNY.weekday > 5) runNY = runNY.plus({ days: 1 });
+
+	return runNY;
+}
+
+export function formatNextBotRun(reference: DateTime = DateTime.now()): string {
+	const runBerlin = getNextBotRun(reference).setZone('Europe/Berlin');
+	return `${runBerlin.toFormat('ccc').toLowerCase()} ${runBerlin.toFormat('HH:mm')}`;
+}
+
 export function getRunWeekdayFromISO(iso: string): string {
 	const dt = DateTime.fromISO(iso, { setZone: true });
 	if (!dt.isValid) return '—';
