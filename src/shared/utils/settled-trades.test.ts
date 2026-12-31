@@ -4,12 +4,13 @@ import {
 	isSettledTrade,
 	settledTrades,
 	tradeFillLabel,
+	tradeShareDelta,
 } from '@/shared/utils/settled-trades';
 import { describe, expect, it } from 'vitest';
 
 function buildTrade(overrides: Partial<Trade> = {}): Trade {
 	return {
-		symbol: 'XLP',
+		symbol: 'XLK',
 		action: 'sell',
 		shares: 12,
 		price: 88.1,
@@ -42,5 +43,14 @@ describe('settled trades', () => {
 	it('keeps a pending buy as the open entry and drops a rejected buy', () => {
 		expect(isOpenBuy(buildTrade({ action: 'buy', pending_fill: true }))).toBe(true);
 		expect(isOpenBuy(buildTrade({ action: 'buy', fill_status: 'rejected' }))).toBe(false);
+	});
+
+	it('counts pending buys and ignores pending or failed sells in open shares', () => {
+		expect(tradeShareDelta(buildTrade({ action: 'buy', shares: 3, pending_fill: true }))).toBe(3);
+		expect(tradeShareDelta(buildTrade({ action: 'sell', shares: 3, pending_fill: true }))).toBe(0);
+		expect(
+			tradeShareDelta(buildTrade({ action: 'sell', shares: 3, fill_status: 'rejected' })),
+		).toBe(0);
+		expect(tradeShareDelta(buildTrade({ action: 'sell', shares: 3 }))).toBe(-3);
 	});
 });

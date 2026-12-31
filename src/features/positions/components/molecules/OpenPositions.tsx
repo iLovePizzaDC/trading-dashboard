@@ -22,7 +22,7 @@ const Divider = () => (
 function OpenPositions({ stops, trades }: IOpenPositions) {
 	const symbols = Object.keys(stops);
 	const lastBuy = [...trades]
-		.filter(isOpenBuy)
+		.filter((t) => isOpenBuy(t))
 		.sort((a, b) => a.date.localeCompare(b.date))
 		.reduce<Record<string, Trade>>((acc, t) => {
 			acc[t.symbol] = t;

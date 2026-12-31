@@ -1,3 +1,5 @@
+export type FillStatus = 'filled' | 'canceled' | 'expired' | 'rejected';
+
 export type Trade = {
 	date: string;
 	symbol: string;
@@ -9,6 +11,6 @@ export type Trade = {
 	reason?: string;
 	order_id?: string;
 	pending_fill?: boolean;
-	fill_status?: string;
+	fill_status?: FillStatus;
 	entry_price?: number;
 };

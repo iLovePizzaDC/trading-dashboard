@@ -1,8 +1,8 @@
 import { STOP_REASON_LABEL } from '@/features/trades/constants/trades-card';
 import EntryRowLayout from '@/shared/components/layouts/EntryRowLayout';
 import type { Trade } from '@/shared/types/trades';
-import { tradeFillLabel } from '@/shared/utils/settled-trades';
 import { usd } from '@/shared/utils/currency';
+import { tradeFillLabel } from '@/shared/utils/settled-trades';
 import { DateTime } from 'luxon';
 
 interface ITradeEntry {
@@ -17,6 +17,11 @@ function TradeEntry({ trade, color, isLast, currentStop }: ITradeEntry) {
 	const formattedDate = trade.date ? DateTime.fromISO(trade.date).toFormat('dd MMM yyyy') : '';
 	const displayStop = isBuy ? (currentStop ?? trade.stop_price) : undefined;
 	const fillLabel = tradeFillLabel(trade);
+	const detail = fillLabel
+		? formattedDate
+		: trade.reason
+			? (STOP_REASON_LABEL[trade.reason] ?? trade.reason)
+			: formattedDate;
 
 	return (
 		<EntryRowLayout
@@ -35,13 +40,7 @@ function TradeEntry({ trade, color, isLast, currentStop }: ITradeEntry) {
 							{trade.shares.toFixed(4)} @ {usd(trade.price)}
 						</span>
 					</div>
-					<p className='text-[11px] text-white/25 mt-0.5 truncate'>
-						{fillLabel
-							? formattedDate
-							: trade.reason
-								? (STOP_REASON_LABEL[trade.reason] ?? trade.reason)
-								: formattedDate}
-					</p>
+					<p className='text-[11px] text-white/25 mt-0.5 truncate'>{detail}</p>
 				</>
 			}
 			renderRight={

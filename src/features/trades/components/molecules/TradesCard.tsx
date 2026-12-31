@@ -4,8 +4,8 @@ import Card from '@/shared/components/atoms/Card';
 import ScrollableGroupList from '@/shared/components/layouts/ScrollableGroupList';
 import type { StopHistory } from '@/shared/types/stops';
 import type { Trade } from '@/shared/types/trades';
-import { settledTrades } from '@/shared/utils/settled-trades';
 import { isPos, usd } from '@/shared/utils/currency';
+import { settledTrades } from '@/shared/utils/settled-trades';
 import { useMemo } from 'react';
 
 interface ITradesCard {

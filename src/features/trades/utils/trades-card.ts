@@ -1,7 +1,7 @@
 import type { TradeGroup } from '@/features/trades/types/trades-card';
 import type { StopHistory } from '@/shared/types/stops';
 import type { Trade } from '@/shared/types/trades';
-import { isFailedFill, isOpenBuy, isSettledTrade } from '@/shared/utils/settled-trades';
+import { isOpenBuy, isSettledTrade, tradeShareDelta } from '@/shared/utils/settled-trades';
 import { symbolColor } from '@/shared/utils/symbol-colors';
 
 export function getCurrentStop(
@@ -30,15 +30,10 @@ export function groupTrades(data: Trade[], stopHistory: StopHistory): TradeGroup
 		const closedPnl = settled
 			.filter((t) => t.pnl !== undefined)
 			.reduce((s, t) => s + (t.pnl ?? 0), 0);
-		const netShares = entries.reduce((shares, trade) => {
-			if (isFailedFill(trade)) return shares;
-			if (trade.action === 'buy') return shares + trade.shares;
-			if (trade.pending_fill) return shares;
-			return shares - trade.shares;
-		}, 0);
+		const netShares = entries.reduce((s, t) => s + tradeShareDelta(t), 0);
 		const isOpen = netShares > 1e-9;
 
-		const lastBuy = entries.filter(isOpenBuy).at(-1);
+		const lastBuy = [...entries].filter(isOpenBuy).at(-1);
 		const currentStop =
 			isOpen && lastBuy?.stop_price != null
 				? getCurrentStop(symbol, lastBuy.stop_price, stopHistory)
