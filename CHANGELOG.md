@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.4](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.12.3...v1.12.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* ignore pending and rejected fills in dashboard stats ([#150](https://github.com/iLovePizzaDC/trading-dashboard/issues/150)) ([b0032f8](https://github.com/iLovePizzaDC/trading-dashboard/commit/b0032f8f587c7ae6fcbe6da8fb5d408c938a6281))
+* ignore pending and rejected fills in dashboard stats ([#150](https://github.com/iLovePizzaDC/trading-dashboard/issues/150)) ([03dce8c](https://github.com/iLovePizzaDC/trading-dashboard/commit/03dce8c0a866308f33b88eeb349f28e93fbe25f7))
+
 ## [1.12.3](https://github.com/iLovePizzaDC/trading-dashboard/compare/v1.12.2...v1.12.3) (2026-12-28)
 
 
