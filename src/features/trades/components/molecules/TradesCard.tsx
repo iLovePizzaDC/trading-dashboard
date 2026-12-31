@@ -5,6 +5,7 @@ import ScrollableGroupList from '@/shared/components/layouts/ScrollableGroupList
 import type { StopHistory } from '@/shared/types/stops';
 import type { Trade } from '@/shared/types/trades';
 import { isPos, usd } from '@/shared/utils/currency';
+import { settledTrades } from '@/shared/utils/settled-trades';
 import { useMemo } from 'react';
 
 interface ITradesCard {
@@ -15,9 +16,9 @@ interface ITradesCard {
 function TradesCard({ data, stopHistory }: ITradesCard) {
 	const groups = useMemo(() => groupTrades(data, stopHistory), [data, stopHistory]);
 
-	const totalPnl = data
-		.filter((t) => t.pnl !== undefined)
-		.reduce((sum, t) => sum + (t.pnl ?? 0), 0);
+	const totalPnl = settledTrades(data)
+		.filter((trade) => trade.pnl !== undefined)
+		.reduce((sum, trade) => sum + (trade.pnl ?? 0), 0);
 
 	return (
 		<Card

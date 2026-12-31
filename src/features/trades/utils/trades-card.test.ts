@@ -114,6 +114,50 @@ describe('groupTrades', () => {
 		expect(result[0].closedPnl).toBe(0);
 	});
 
+	it('ignores pending and rejected sells when summing pnl and open shares', () => {
+		const trades = [
+			buildTrade({ symbol: 'SOXX', action: 'buy', shares: 3.1 }),
+			buildTrade({
+				symbol: 'SOXX',
+				action: 'sell',
+				shares: 3.1,
+				pnl: -31,
+				pending_fill: true,
+			}),
+			buildTrade({
+				symbol: 'SOXX',
+				action: 'sell',
+				shares: 3.1,
+				pnl: -62,
+				fill_status: 'rejected',
+			}),
+		];
+
+		const result = groupTrades(trades, {});
+
+		expect(result[0].closedPnl).toBe(0);
+		expect(result[0].isOpen).toBe(true);
+		expect(result[0].entries).toHaveLength(3);
+	});
+
+	it('keeps a pending buy open and uses its stop', () => {
+		const trades = [
+			buildTrade({
+				symbol: 'SOXX',
+				action: 'buy',
+				shares: 3.1,
+				stop_price: 470,
+				pending_fill: true,
+			}),
+		];
+
+		const result = groupTrades(trades, {});
+
+		expect(result[0].isOpen).toBe(true);
+		expect(result[0].currentStop).toBe(470);
+		expect(result[0].closedPnl).toBe(0);
+	});
+
 	it('marks a group as open when there are more buys than sells', () => {
 		const trades = [
 			buildTrade({ symbol: 'XLK', action: 'buy' }),

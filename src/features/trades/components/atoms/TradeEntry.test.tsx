@@ -223,6 +223,33 @@ describe('<TradeEntry />', () => {
 			expect(screen.getByText('stop hit')).toBeInTheDocument();
 		});
 
+		it('shows pending fill instead of the reason', () => {
+			render(
+				<TradeEntry
+					trade={buildTrade({ reason: 'stop_triggered', pending_fill: true, pnl: -12 })}
+					color='#4ade80'
+					isLast={false}
+				/>,
+			);
+
+			expect(screen.getByText('pending fill')).toBeInTheDocument();
+			expect(screen.queryByText('stop hit')).not.toBeInTheDocument();
+			expect(screen.queryByText('-$12.00')).not.toBeInTheDocument();
+		});
+
+		it('shows a rejected fill instead of counting the trade', () => {
+			render(
+				<TradeEntry
+					trade={buildTrade({ action: 'sell', fill_status: 'rejected', pnl: 20 })}
+					color='#4ade80'
+					isLast={false}
+				/>,
+			);
+
+			expect(screen.getByText('rejected')).toBeInTheDocument();
+			expect(screen.queryByText('$20.00')).not.toBeInTheDocument();
+		});
+
 		it('falls back to the raw reason when it is not in REASON_LABEL', () => {
 			render(
 				<TradeEntry
