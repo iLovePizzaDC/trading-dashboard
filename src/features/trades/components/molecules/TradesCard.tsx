@@ -17,8 +17,8 @@ function TradesCard({ data, stopHistory }: ITradesCard) {
 	const groups = useMemo(() => groupTrades(data, stopHistory), [data, stopHistory]);
 
 	const totalPnl = settledTrades(data)
-		.filter((t) => t.pnl !== undefined)
-		.reduce((sum, t) => sum + (t.pnl ?? 0), 0);
+		.filter((trade) => trade.pnl !== undefined)
+		.reduce((sum, trade) => sum + (trade.pnl ?? 0), 0);
 
 	return (
 		<Card

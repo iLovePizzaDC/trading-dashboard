@@ -1,8 +1,7 @@
-import { STOP_REASON_LABEL } from '@/features/trades/constants/trades-card';
+import { tradeEntryDetail, tradeFillLabel } from '@/features/trades/utils/trade-entry';
 import EntryRowLayout from '@/shared/components/layouts/EntryRowLayout';
 import type { Trade } from '@/shared/types/trades';
 import { usd } from '@/shared/utils/currency';
-import { tradeFillLabel } from '@/shared/utils/settled-trades';
 import { DateTime } from 'luxon';
 
 interface ITradeEntry {
@@ -17,11 +16,7 @@ function TradeEntry({ trade, color, isLast, currentStop }: ITradeEntry) {
 	const formattedDate = trade.date ? DateTime.fromISO(trade.date).toFormat('dd MMM yyyy') : '';
 	const displayStop = isBuy ? (currentStop ?? trade.stop_price) : undefined;
 	const fillLabel = tradeFillLabel(trade);
-	const detail = fillLabel
-		? formattedDate
-		: trade.reason
-			? (STOP_REASON_LABEL[trade.reason] ?? trade.reason)
-			: formattedDate;
+	const detail = tradeEntryDetail(trade, formattedDate);
 
 	return (
 		<EntryRowLayout

@@ -80,6 +80,6 @@ export function findTradeIndexes(chartData: ChartPoint[], trades: Trade[]): numb
 	const tradeDateSet = new Set(settledTrades(trades).map((trade) => trade.date));
 
 	return chartData
-		.map((point, i) => (tradeDateSet.has(point.date) ? i : -1))
-		.filter((i) => i !== -1);
+		.map((point, index) => (tradeDateSet.has(point.date) ? index : -1))
+		.filter((index) => index !== -1);
 }
