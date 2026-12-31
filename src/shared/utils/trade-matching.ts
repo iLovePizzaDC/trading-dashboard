@@ -1,4 +1,5 @@
 import type { Trade } from '@/shared/types/trades';
+import { settledTrades } from '@/shared/utils/settled-trades';
 
 export type ClosedTradeMatch = {
 	buy: Trade;
@@ -7,33 +8,33 @@ export type ClosedTradeMatch = {
 };
 
 export function matchClosedTrades(trades: Trade[]): ClosedTradeMatch[] {
-	const sorted = [...trades].sort((a, b) => {
-		const byDate = a.date.localeCompare(b.date);
+	const sorted = [...settledTrades(trades)].sort((left, right) => {
+		const byDate = left.date.localeCompare(right.date);
 		if (byDate !== 0) return byDate;
-		if (a.action === b.action) return 0;
-		return a.action === 'buy' ? -1 : 1;
+		if (left.action === right.action) return 0;
+		return left.action === 'buy' ? -1 : 1;
 	});
 
-	const openPositions = new Map<string, Trade[]>();
+	const openBuysBySymbol = new Map<string, Trade[]>();
 	const closed: ClosedTradeMatch[] = [];
 
-	for (const t of sorted) {
-		if (t.action === 'buy') {
-			const list = openPositions.get(t.symbol) ?? [];
-			list.push(t);
-			openPositions.set(t.symbol, list);
+	for (const trade of sorted) {
+		if (trade.action === 'buy') {
+			const openBuys = openBuysBySymbol.get(trade.symbol) ?? [];
+			openBuys.push(trade);
+			openBuysBySymbol.set(trade.symbol, openBuys);
 			continue;
 		}
 
-		if (t.action === 'sell') {
-			const queue = openPositions.get(t.symbol);
-			if (!queue || queue.length === 0) continue;
+		if (trade.action === 'sell') {
+			const openBuys = openBuysBySymbol.get(trade.symbol);
+			if (!openBuys || openBuys.length === 0) continue;
 
-			const buy = queue.shift();
+			const buy = openBuys.shift();
 			if (!buy) continue;
 
-			const pnl = t.pnl ?? (t.price - buy.price) * t.shares;
-			closed.push({ buy, sell: t, pnl });
+			const pnl = trade.pnl ?? (trade.price - buy.price) * trade.shares;
+			closed.push({ buy, sell: trade, pnl });
 		}
 	}
 

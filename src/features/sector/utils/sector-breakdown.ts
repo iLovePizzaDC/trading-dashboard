@@ -2,6 +2,7 @@ import type { SectorStat } from '@/features/sector/types/sector-breakdown';
 import { SECTOR_MAP } from '@/shared/constants/sectors';
 import type { DecisionEntry } from '@/shared/types/decisions';
 import type { Trade } from '@/shared/types/trades';
+import { settledTrades } from '@/shared/utils/settled-trades';
 
 type DecisionMomentum = {
 	date: string;
@@ -23,19 +24,20 @@ function momentumOnOrBefore(
 }
 
 export function calcSectorStats(decisions: DecisionEntry[], trades: Trade[]): SectorStat[] {
-	const sells = trades.filter((t) => t.action === 'sell' && t.pnl !== undefined);
-	const buys = trades.filter((t) => t.action === 'buy');
+	const settled = settledTrades(trades);
+	const sells = settled.filter((trade) => trade.action === 'sell' && trade.pnl !== undefined);
+	const buys = settled.filter((trade) => trade.action === 'buy');
 
-	const pnlBySymbol = sells.reduce<Record<string, number[]>>((acc, t) => {
-		acc[t.symbol] = acc[t.symbol] ?? [];
-		acc[t.symbol].push(t.pnl!);
-		return acc;
+	const pnlBySymbol = sells.reduce<Record<string, number[]>>((groupedPnl, trade) => {
+		groupedPnl[trade.symbol] = groupedPnl[trade.symbol] ?? [];
+		groupedPnl[trade.symbol].push(trade.pnl!);
+		return groupedPnl;
 	}, {});
 
-	const buyDatesBySymbol = buys.reduce<Record<string, string[]>>((acc, t) => {
-		acc[t.symbol] = acc[t.symbol] ?? [];
-		acc[t.symbol].push(t.date);
-		return acc;
+	const buyDatesBySymbol = buys.reduce<Record<string, string[]>>((groupedBuyDates, trade) => {
+		groupedBuyDates[trade.symbol] = groupedBuyDates[trade.symbol] ?? [];
+		groupedBuyDates[trade.symbol].push(trade.date);
+		return groupedBuyDates;
 	}, {});
 
 	const decisionsByDate: DecisionMomentum[] = [...decisions]
@@ -53,19 +55,21 @@ export function calcSectorStats(decisions: DecisionEntry[], trades: Trade[]): Se
 			const buyDates = buyDatesBySymbol[symbol] ?? [];
 			const momentums = buyDates
 				.map((date) => momentumOnOrBefore(date, symbol, decisionsByDate))
-				.filter((m): m is number => m !== null);
-			const wins = pnls.filter((p) => p > 0);
+				.filter((momentum): momentum is number => momentum !== null);
+			const wins = pnls.filter((pnl) => pnl > 0);
 
 			return {
 				symbol,
 				sector: SECTOR_MAP[symbol] ?? symbol,
 				timesBought: buyDates.length,
-				totalPnl: pnls.reduce((s, p) => s + p, 0),
+				totalPnl: pnls.reduce((sum, pnl) => sum + pnl, 0),
 				trades: pnls.length,
 				winRate: pnls.length > 0 ? wins.length / pnls.length : 0,
 				avgMomentumWhenBought:
-					momentums.length > 0 ? momentums.reduce((s, m) => s + m, 0) / momentums.length : 0,
+					momentums.length > 0
+						? momentums.reduce((sum, momentum) => sum + momentum, 0) / momentums.length
+						: 0,
 			};
 		})
-		.sort((a, b) => b.timesBought - a.timesBought);
+		.sort((left, right) => right.timesBought - left.timesBought);
 }

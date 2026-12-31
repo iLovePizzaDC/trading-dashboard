@@ -1,4 +1,4 @@
-import { STOP_REASON_LABEL } from '@/features/trades/constants/trades-card';
+import { tradeEntryDetail, tradeFillLabel } from '@/features/trades/utils/trade-entry';
 import EntryRowLayout from '@/shared/components/layouts/EntryRowLayout';
 import type { Trade } from '@/shared/types/trades';
 import { usd } from '@/shared/utils/currency';
@@ -15,6 +15,8 @@ function TradeEntry({ trade, color, isLast, currentStop }: ITradeEntry) {
 	const isBuy = trade.action === 'buy';
 	const formattedDate = trade.date ? DateTime.fromISO(trade.date).toFormat('dd MMM yyyy') : '';
 	const displayStop = isBuy ? (currentStop ?? trade.stop_price) : undefined;
+	const fillLabel = tradeFillLabel(trade);
+	const detail = tradeEntryDetail(trade, formattedDate);
 
 	return (
 		<EntryRowLayout
@@ -33,13 +35,13 @@ function TradeEntry({ trade, color, isLast, currentStop }: ITradeEntry) {
 							{trade.shares.toFixed(4)} @ {usd(trade.price)}
 						</span>
 					</div>
-					<p className='text-[11px] text-white/25 mt-0.5 truncate'>
-						{trade.reason ? (STOP_REASON_LABEL[trade.reason] ?? trade.reason) : formattedDate}
-					</p>
+					<p className='text-[11px] text-white/25 mt-0.5 truncate'>{detail}</p>
 				</>
 			}
 			renderRight={
-				trade.pnl !== undefined ? (
+				fillLabel ? (
+					<span className='text-xs text-white/30'>{fillLabel}</span>
+				) : trade.pnl !== undefined ? (
 					<span
 						className={`text-xs font-medium ${trade.pnl >= 0 ? 'text-green-400' : 'text-red-400'}`}
 					>

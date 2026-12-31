@@ -123,6 +123,20 @@ describe('<OpenPositions />', () => {
 		expect(rows[1]).toHaveAttribute('data-trade', 'none');
 	});
 
+	it('uses a pending buy and ignores a rejected buy for the open entry', () => {
+		mockExpandable({ previewCount: 1 });
+
+		const trades = [
+			buildTrade({ symbol: 'XLK', action: 'buy', shares: 5 }),
+			buildTrade({ symbol: 'XLK', action: 'buy', shares: 8, pending_fill: true }),
+			buildTrade({ symbol: 'XLK', action: 'buy', shares: 9, fill_status: 'rejected' }),
+		];
+
+		render(<OpenPositions stops={{ XLK: 90 }} trades={trades} />);
+
+		expect(screen.getByTestId('position-row')).toHaveAttribute('data-trade', '8');
+	});
+
 	it('ignores sell trades when determining the last buy trade', () => {
 		mockExpandable({ previewCount: 1 });
 

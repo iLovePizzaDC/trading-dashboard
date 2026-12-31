@@ -1,3 +1,4 @@
+import PositionDivider from '@/features/positions/components/atoms/PositionDivider';
 import PositionRow from '@/features/positions/components/atoms/PositionRow';
 import PositionsEmpty from '@/features/positions/components/molecules/PositionsEmpty';
 import Card from '@/shared/components/atoms/Card';
@@ -5,27 +6,21 @@ import ShowMoreButton from '@/shared/components/atoms/ShowMoreButton';
 import { useExpandable } from '@/shared/hooks/useExpandable';
 import type { OpenStops } from '@/shared/types/stops';
 import type { Trade } from '@/shared/types/trades';
+import { isOpenBuy } from '@/shared/utils/settled-trades';
 
 interface IOpenPositions {
 	stops: OpenStops;
 	trades: Trade[];
 }
 
-const Divider = () => (
-	<div
-		className='bg-linear-to-r from-transparent via-white/20 to-transparent h-px'
-		data-testid='divider'
-	/>
-);
-
 function OpenPositions({ stops, trades }: IOpenPositions) {
 	const symbols = Object.keys(stops);
-	const lastBuy = [...trades]
-		.filter((t) => t.action === 'buy')
-		.sort((a, b) => a.date.localeCompare(b.date))
-		.reduce<Record<string, Trade>>((acc, t) => {
-			acc[t.symbol] = t;
-			return acc;
+	const lastBuyBySymbol = [...trades]
+		.filter((trade) => isOpenBuy(trade))
+		.sort((left, right) => left.date.localeCompare(right.date))
+		.reduce<Record<string, Trade>>((latestBuyBySymbol, trade) => {
+			latestBuyBySymbol[trade.symbol] = trade;
+			return latestBuyBySymbol;
 		}, {});
 
 	const { expanded, toggle, hasMore, hiddenCount, previewCount } = useExpandable(symbols.length, 2);
@@ -42,10 +37,10 @@ function OpenPositions({ stops, trades }: IOpenPositions) {
 					<PositionRow
 						symbol={symbol}
 						stop={stops[symbol]}
-						trade={lastBuy[symbol]}
+						trade={lastBuyBySymbol[symbol]}
 						isLast={index === preview.length - 1 && extra.length === 0}
 					/>
-					{index < preview.length - 1 && <Divider />}
+					{index < preview.length - 1 && <PositionDivider />}
 				</div>
 			))}
 
@@ -58,11 +53,11 @@ function OpenPositions({ stops, trades }: IOpenPositions) {
 				<div className='overflow-hidden'>
 					{extra.map((symbol, index) => (
 						<div key={symbol}>
-							<Divider />
+							<PositionDivider />
 							<PositionRow
 								symbol={symbol}
 								stop={stops[symbol]}
-								trade={lastBuy[symbol]}
+								trade={lastBuyBySymbol[symbol]}
 								isLast={index === extra.length - 1}
 							/>
 						</div>

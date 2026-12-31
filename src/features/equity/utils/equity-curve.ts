@@ -4,6 +4,7 @@ import type { Range } from '@/shared/constants/date-range';
 import type { EquityPoint } from '@/shared/types/equity';
 import type { Trade } from '@/shared/types/trades';
 import { cutoffDate } from '@/shared/utils/date-range';
+import { settledTrades } from '@/shared/utils/settled-trades';
 import { DateTime } from 'luxon';
 
 export function normalizeToRelative(data: EquityPoint[], relative: boolean): ChartPoint[] {
@@ -76,9 +77,9 @@ export function applyRangeAndMode(
 export function findTradeIndexes(chartData: ChartPoint[], trades: Trade[]): number[] {
 	if (!chartData.length) return [];
 
-	const tradeDateSet = new Set(trades.map((trade) => trade.date));
+	const tradeDateSet = new Set(settledTrades(trades).map((trade) => trade.date));
 
 	return chartData
-		.map((point, i) => (tradeDateSet.has(point.date) ? i : -1))
-		.filter((i) => i !== -1);
+		.map((point, index) => (tradeDateSet.has(point.date) ? index : -1))
+		.filter((index) => index !== -1);
 }
