@@ -5,6 +5,7 @@ import ShowMoreButton from '@/shared/components/atoms/ShowMoreButton';
 import { useExpandable } from '@/shared/hooks/useExpandable';
 import type { OpenStops } from '@/shared/types/stops';
 import type { Trade } from '@/shared/types/trades';
+import { isOpenBuy } from '@/shared/utils/settled-trades';
 
 interface IOpenPositions {
 	stops: OpenStops;
@@ -21,7 +22,7 @@ const Divider = () => (
 function OpenPositions({ stops, trades }: IOpenPositions) {
 	const symbols = Object.keys(stops);
 	const lastBuy = [...trades]
-		.filter((t) => t.action === 'buy')
+		.filter(isOpenBuy)
 		.sort((a, b) => a.date.localeCompare(b.date))
 		.reduce<Record<string, Trade>>((acc, t) => {
 			acc[t.symbol] = t;

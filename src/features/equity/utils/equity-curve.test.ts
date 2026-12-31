@@ -312,6 +312,20 @@ describe('findTradeIndexes', () => {
 		expect(findTradeIndexes(chartData, trades)).toEqual([]);
 	});
 
+	it('ignores pending and rejected trade dates', () => {
+		const chartData: ChartPoint[] = [
+			{ date: '2026-01-01', equity: 100, spy: null },
+			{ date: '2026-01-02', equity: 105, spy: null },
+		];
+		const trades = [
+			buildTrade({ date: '2026-01-01' }),
+			buildTrade({ date: '2026-01-02', pending_fill: true }),
+			buildTrade({ date: '2026-01-02', fill_status: 'rejected' }),
+		];
+
+		expect(findTradeIndexes(chartData, trades)).toEqual([0]);
+	});
+
 	it('deduplicates repeated trade dates without producing duplicate indexes', () => {
 		const chartData: ChartPoint[] = [{ date: '2026-01-01', equity: 100, spy: null }];
 		const trades = [buildTrade({ date: '2026-01-01' }), buildTrade({ date: '2026-01-01' })];

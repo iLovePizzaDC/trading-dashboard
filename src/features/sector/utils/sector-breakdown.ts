@@ -2,6 +2,7 @@ import type { SectorStat } from '@/features/sector/types/sector-breakdown';
 import { SECTOR_MAP } from '@/shared/constants/sectors';
 import type { DecisionEntry } from '@/shared/types/decisions';
 import type { Trade } from '@/shared/types/trades';
+import { settledTrades } from '@/shared/utils/settled-trades';
 
 type DecisionMomentum = {
 	date: string;
@@ -23,8 +24,9 @@ function momentumOnOrBefore(
 }
 
 export function calcSectorStats(decisions: DecisionEntry[], trades: Trade[]): SectorStat[] {
-	const sells = trades.filter((t) => t.action === 'sell' && t.pnl !== undefined);
-	const buys = trades.filter((t) => t.action === 'buy');
+	const settled = settledTrades(trades);
+	const sells = settled.filter((t) => t.action === 'sell' && t.pnl !== undefined);
+	const buys = settled.filter((t) => t.action === 'buy');
 
 	const pnlBySymbol = sells.reduce<Record<string, number[]>>((acc, t) => {
 		acc[t.symbol] = acc[t.symbol] ?? [];

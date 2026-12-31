@@ -59,6 +59,26 @@ describe('matchClosedTrades', () => {
 		expect(result[0].pnl).toBe(42);
 	});
 
+	it('ignores a pending or rejected sell when matching closed trades', () => {
+		const trades = [
+			buildTrade({ action: 'buy', date: '2026-07-01', price: 100 }),
+			buildTrade({
+				action: 'sell',
+				date: '2026-07-02',
+				price: 90,
+				pending_fill: true,
+			}),
+			buildTrade({
+				action: 'sell',
+				date: '2026-07-03',
+				price: 80,
+				fill_status: 'rejected',
+			}),
+		];
+
+		expect(matchClosedTrades(trades)).toEqual([]);
+	});
+
 	it('matches same-day buy then sell', () => {
 		const trades = [
 			buildTrade({ action: 'sell', date: '2026-07-01', price: 105 }),

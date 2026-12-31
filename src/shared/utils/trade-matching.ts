@@ -1,4 +1,5 @@
 import type { Trade } from '@/shared/types/trades';
+import { settledTrades } from '@/shared/utils/settled-trades';
 
 export type ClosedTradeMatch = {
 	buy: Trade;
@@ -7,7 +8,7 @@ export type ClosedTradeMatch = {
 };
 
 export function matchClosedTrades(trades: Trade[]): ClosedTradeMatch[] {
-	const sorted = [...trades].sort((a, b) => {
+	const sorted = [...settledTrades(trades)].sort((a, b) => {
 		const byDate = a.date.localeCompare(b.date);
 		if (byDate !== 0) return byDate;
 		if (a.action === b.action) return 0;

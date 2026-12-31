@@ -238,6 +238,31 @@ describe('calcSectorStats', () => {
 		expect(result).toEqual([]);
 	});
 
+	it('ignores pending and rejected fills in sector stats', () => {
+		const trades = [
+			buildTrade({ action: 'buy', symbol: 'XLK', date: '2026-07-01', pnl: undefined }),
+			buildTrade({
+				action: 'sell',
+				symbol: 'XLK',
+				pnl: -40,
+				pending_fill: true,
+			}),
+			buildTrade({
+				action: 'sell',
+				symbol: 'XLK',
+				pnl: -80,
+				fill_status: 'rejected',
+			}),
+		];
+
+		const result = calcSectorStats([], trades);
+
+		expect(result).toHaveLength(1);
+		expect(result[0].timesBought).toBe(1);
+		expect(result[0].trades).toBe(0);
+		expect(result[0].totalPnl).toBe(0);
+	});
+
 	it('deduplicates a symbol that appears in both buys and sells', () => {
 		const trades = [
 			buildTrade({ action: 'buy', symbol: 'XLK', date: '2026-07-01', pnl: undefined }),
